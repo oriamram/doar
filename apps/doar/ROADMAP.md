@@ -415,6 +415,11 @@ Sums are now read in any common currency (signs, words, codes in capitals), with
 and cents written either way, and a receipt's total is read from what the reader sees
 (`letterText`), on the receipt's card and for every row of the spike.
 
+**Opening the mail: left is the bin (22 November 2026).** The owner asked that a card swiped
+left go to the bin instead of being filed. The red "לפח" stamp shows as it goes, ← does
+the same on a PC, the undo note still brings it back, and filing is the "לתיוק" ticket
+(or `e`). The bin ticket now stands first on the left, like the swipe.
+
 **One repo for several apps (20 November 2026).** The owner wants more apps beside the
 mail (notes first, then a calendar), sharing its look, its server and the way things are
 done here. The repo became an npm workspace: Doar moved as it was to `apps/doar`, the

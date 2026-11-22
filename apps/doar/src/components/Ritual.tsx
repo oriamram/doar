@@ -39,7 +39,7 @@ const THRESHOLD = 0.28
 
 /**
  * Opening the mail: the new letters as a pile of cards, one on top. Swipe the top card left
- * to file it, right to mark it read and keep it; press it to read the whole letter. A letter
+ * to put it in the bin, right to mark it read and keep it; press it to read the whole letter. A letter
  * that leaves the inbox (filed, binned, held) makes way for the next by itself, and its undo
  * note brings the card back. After the last one, the desk is clear.
  */
@@ -114,14 +114,14 @@ export function Ritual({ queue, onClose, onHold, onPerson, onRegister, busy }: P
     }
   }
 
-  // The ritual's own keys: ← files, → read, Enter opens, r e b # space, and Escape.
+  // The ritual's own keys: ← bins, → read, Enter opens, r e b # space, and Escape.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (busy || event.ctrlKey || event.metaKey || event.altKey) return
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"]')) return
       if (event.key === 'Escape') return reading ? setReading(false) : onClose()
       if (!current) return
-      const keys: Record<string, Answer> = { ArrowLeft: 'file', e: 'file', ArrowRight: 'read', ' ': 'read', '#': 'bin', Delete: 'bin', b: 'later', r: 'reply' }
+      const keys: Record<string, Answer> = { ArrowLeft: 'bin', e: 'file', ArrowRight: 'read', ' ': 'read', '#': 'bin', Delete: 'bin', b: 'later', r: 'reply' }
       if (event.key === 'Enter' && !reading) setReading(true)
       else if (keys[event.key]) answer(keys[event.key]!)
       else return
@@ -169,19 +169,19 @@ export function Ritual({ queue, onClose, onHold, onPerson, onRegister, busy }: P
               <LetterCard thread={current} bundle={item!.bundle} notKinds={notKinds} />
             </SwipeCard>
           </div>
-          <p className="ritual-hint">החליקו שמאלה לתיוק, ימינה לנקרא. לחיצה על המכתב פותחת אותו.</p>
+          <p className="ritual-hint">החליקו שמאלה לפח, ימינה לנקרא. לחיצה על המכתב פותחת אותו.</p>
         </div>
       )}
 
-      {/* Laid out left to right like the swipes: filing on the left, "read" on the right. */}
+      {/* Laid out left to right like the swipes: the bin on the left, "read" on the right. */}
       <div className="ritual-tickets">
-        <button className="ticket ticket-file" onClick={() => answer('file')} title="לתיוק (←)">
-          <ArchiveIcon />
-          לתיוק
-        </button>
-        <button className="ticket" onClick={() => answer('bin')} title="לפח (#)">
+        <button className="ticket ticket-bin" onClick={() => answer('bin')} title="לפח (←)">
           <TrashIcon />
           לפח
+        </button>
+        <button className="ticket" onClick={() => answer('file')} title="לתיוק (e)">
+          <ArchiveIcon />
+          לתיוק
         </button>
         <button className="ticket" onClick={() => answer('later')} title="אחר כך (b)">
           <HoldIcon />
@@ -209,15 +209,15 @@ function SwipeCard({ onAnswer, onOpen, children }: SwipeProps) {
   const x = useMotionValue(0)
   const y = useMotionValue(0)
   const rotate = useTransform(x, [-300, 300], [-14, 14])
-  const fileStamp = useTransform(x, [-110, -20], [1, 0])
+  const binStamp = useTransform(x, [-110, -20], [1, 0])
   const readStamp = useTransform(x, [20, 110], [0, 1])
-  const armed = useRef<'file' | 'read' | null>(null)
+  const armed = useRef<'bin' | 'read' | null>(null)
 
   const bind = useDrag(
     ({ down, tap, movement: [mx, my], velocity: [vx], direction: [dx] }) => {
       if (tap) return onOpen()
       const width = card.current?.offsetWidth ?? 320
-      const side = mx < 0 ? 'file' : 'read'
+      const side = mx < 0 ? 'bin' : 'read'
       const past = Math.abs(mx) > width * THRESHOLD
       if (down) {
         x.set(mx)
@@ -252,11 +252,11 @@ function SwipeCard({ onAnswer, onOpen, children }: SwipeProps) {
       {...(bind() as object)}
       role="button"
       tabIndex={0}
-      aria-label="המכתב העליון: החליקו שמאלה לתיוק, ימינה לנקרא, או לחצו כדי לפתוח"
+      aria-label="המכתב העליון: החליקו שמאלה לפח, ימינה לנקרא, או לחצו כדי לפתוח"
     >
       {children}
-      <motion.span className="rubber ritual-stamp ritual-stamp--file" style={{ opacity: fileStamp }} aria-hidden="true">
-        לתיוק
+      <motion.span className="rubber ritual-stamp ritual-stamp--bin" style={{ opacity: binStamp }} aria-hidden="true">
+        לפח
       </motion.span>
       <motion.span className="rubber ritual-stamp ritual-stamp--read" style={{ opacity: readStamp }} aria-hidden="true">
         נקרא

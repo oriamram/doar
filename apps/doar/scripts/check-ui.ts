@@ -647,16 +647,16 @@ try {
   check('the next card shows under it', (await rite.count('.ritual-card[data-under]')) === 1)
   await shot(rite, 'phone-ritual')
 
-  // A swipe to the left files the letter.
+  // A swipe to the left puts the letter in the bin.
   let shown = await riteSubject()
   await rite.drag('.ritual-card-holder', -260, 6, 0, 16)
   await nextLetter(shown)
-  check('swiping a card to the left files it and brings the next', (await riteLeft()).includes('7') && (await riteSubject()) !== shown && (await toast(rite)) === 'המכתב תויק', `${await riteSubject()} · ${await riteLeft()} · ${await toast(rite)}`)
+  check('swiping a card to the left bins it and brings the next', (await riteLeft()).includes('7') && (await riteSubject()) !== shown && (await toast(rite)) === 'המכתב הועבר לאשפה', `${await riteSubject()} · ${await riteLeft()} · ${await toast(rite)}`)
 
   // Undo brings the card back.
   await rite.clickText('ביטול', '.toast-action')
   await rite.waitFor(`(document.querySelector('.ritual-card-holder .ritual-card-subject')?.textContent ?? '') === ${JSON.stringify(shown)}`)
-  check('undo brings the filed card back on top', (await riteLeft()).includes('8'))
+  check('undo brings the binned card back on top', (await riteLeft()).includes('8'))
 
   // A swipe that is not far enough puts the card back.
   await rite.drag('.ritual-card-holder', -40, 0, 0, 6)
@@ -689,9 +689,9 @@ try {
   check('"later" holds the letter and moves on', (await riteLeft()).includes('5') && (await rite.evaluate<number>(`window.__doarDemo.reminders.filter((row) => row.kind === 'hold').length`)) === 1, await riteLeft())
 
   shown = await riteSubject()
-  await ticket('לפח')
+  await ticket('לתיוק')
   await nextLetter(shown)
-  check('"bin" bins the letter and moves on', (await riteLeft()).includes('4'), await riteLeft())
+  check('"file" files the letter and moves on', (await riteLeft()).includes('4') && (await toast(rite)) === 'המכתב תויק', await riteLeft())
 
   // The rest: bundled letters are cards of their own, each with its bundle's tag.
   let sawBundled = false

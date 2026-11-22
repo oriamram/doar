@@ -1516,9 +1516,9 @@
   background: rgba(253, 249, 240, 0.7);
 }
 
-.ritual-stamp--file {
+.ritual-stamp--bin {
   right: 22px;
-  color: var(--airmail);
+  color: var(--ink-red);
   rotate: 10deg;
 }
 
@@ -1565,8 +1565,8 @@
   color: var(--sheet);
 }
 
-.ritual-tickets .ticket-file {
-  color: var(--ink-blue);
+.ritual-tickets .ticket-bin {
+  color: var(--ink-red);
 }
 
 @media (min-width: 600px) {
