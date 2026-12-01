@@ -8,6 +8,12 @@ const KEYWORDS = [
   /קוד\s+חד[\s־-]?פעמי/g,
   /סיסמ[הא]\s+(?:חד[\s־-]?פעמית|זמנית)/g,
   /הקוד\s+שלך/g,
+  // "419716 הוא קוד פייסבוק שלך", "יש להזין את הקוד הבא"
+  /(?:הוא|זהו)\s+ה?קוד/g,
+  /הקוד\s+(?:הבא|הזה|הוא)/g,
+  /(?:להזין|הזינו|הזן|להקליד|הקלידו)\s+(?:את\s+)?ה?קוד/g,
+  /\bis\s+your\s+(?:[\w-]+\s+){0,2}code\b/gi,
+  /\benter\s+(?:this|the\s+following|the)\s+code\b/gi,
   /(?:verification|security|login|log-in|sign-?in|authentication|confirmation|access|one-?time|single-use)\s+code/gi,
   /one-?time\s+(?:password|passcode|pin)/gi,
   /\botp\b/gi,
