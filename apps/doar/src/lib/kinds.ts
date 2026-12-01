@@ -8,7 +8,8 @@ import { findCode } from '../../../../supabase/functions/postman/codes.ts'
 
 export type Kind = 'code' | 'parcel' | 'receipt' | 'invitation' | 'leaflet' | 'letter'
 
-export type ParcelStatus = 'way' | 'ready' | 'delivered' | 'problem'
+/** "ordered": a shop confirmed an order, and no letter about its delivery has come (many shops send none). */
+export type ParcelStatus = 'ordered' | 'way' | 'ready' | 'delivered' | 'problem'
 
 /** A sum of money. The currency is kept the way it is shown: a sign ("₪", "$"), a word ("kr") or a code ("CHF"). */
 export type Amount = { value: number; currency: string }
@@ -73,6 +74,7 @@ const STATUS: [ParcelStatus, RegExp][] = [
 ]
 
 export const STATUS_TEXT: Record<ParcelStatus, string> = {
+  ordered: 'הוזמנה',
   way: 'בדרך',
   ready: 'ממתינה לאיסוף',
   delivered: 'נמסרה',
@@ -89,6 +91,57 @@ function parcel(subject: string, text: string): Shape | null {
   const number = formed ?? (named && /\d{4}/.test(named) ? named : null)
   const status = STATUS.find(([, pattern]) => pattern.test(subject))?.[0] ?? STATUS.find(([, pattern]) => pattern.test(text))?.[0] ?? null
   return { kind: 'parcel', number, status }
+}
+
+// ---------- Orders ----------
+//
+// Many shops never write that a parcel left or arrived: there is only the order's
+// confirmation and its invoice. So a confirmed order counts as a parcel on its way (on the
+// counter, "הוזמנה") until a letter says it was delivered, or until "הגיעה" files its letters.
+
+/** An order confirmed: "אישור הזמנה #350159", "תודה שבחרתם KSP - הזמנה מספר: 961104108", "Your order #123 is confirmed". */
+const ORDER_SUBJECT =
+  /אישור\s+ה?הזמנה|ה?הזמנה\s+(?:שלך|שלכם|מספר|מס[׳'"]|#)|(?:קיבלנו|התקבלה)\s+(?:את\s+)?ה?הזמנ|תודה\s+(?:על|ש)\S*\s.{0,30}?הזמנ|\border\s+(?:confirm\w*|#|no\.?|number|received|placed)|\byour\s+order\b|\bthanks?\s+for\s+your\s+order\b/i
+const ORDER_NUMBER = /(?:הזמנ\S*|order)[^\d\n]{0,14}?(\d[\d-]{3,19})/i
+
+/** The order a letter confirms, with its number when it says it; null for anything else (its invoice, a cancellation). */
+export function orderOf(subject: string, text: string): { number: string | null } | null {
+  if (!ORDER_SUBJECT.test(subject) || RECEIPT_PAPER.test(subject) || /בוטל|ביטול|cancel/i.test(subject)) return null
+  return { number: ORDER_NUMBER.exec(subject)?.[1] ?? ORDER_NUMBER.exec(text.slice(0, 300))?.[1] ?? null }
+}
+
+const GENERIC_NAMES = /^(?:no-?reply|do-?not-?reply|info|orders?|support|service|mail|mailer|news|hello|team|billing|shop|store|sales)$/i
+
+/** The words a shop is known by: its site's name ("ksp") and the first word of its name ("פרדוקס"). */
+export function shopWords(from: { name: string; email: string }): string[] {
+  const words = new Set<string>()
+  const labels = from.email.slice(from.email.lastIndexOf('@') + 1).toLowerCase().split('.').filter(Boolean)
+  const site = labels.length >= 3 && ['co', 'com', 'org', 'net', 'ac'].includes(labels.at(-2)!) ? labels.at(-3) : labels.at(-2)
+  if (site && site.length >= 3 && !GENERIC_NAMES.test(site)) words.add(site)
+  const first = from.name.replace(/["'״]/g, '').trim().split(/\s+/)[0]?.toLowerCase()
+  if (first && first.length >= 3 && !first.includes('@') && !GENERIC_NAMES.test(first)) words.add(first)
+  return [...words]
+}
+
+type Lettered = { id: string; date: string; subject: string; snippet: string; from: { name: string; email: string } }
+
+/**
+ * The letters that go with a parcel when it arrives: the parcel's own, and the letters of the
+ * same shop within four days of it (its invoice, the payment service's note that names it).
+ */
+export function parcelLetters(parcel: Lettered, others: Lettered[]): string[] {
+  const words = shopWords(parcel.from)
+  const at = Date.parse(parcel.date)
+  return [
+    parcel.id,
+    ...others
+      .filter((other) => other.id !== parcel.id && Math.abs(Date.parse(other.date) - at) <= 4 * 86_400_000)
+      .filter((other) => {
+        const said = `${other.from.name} ${other.from.email} ${other.subject} ${other.snippet}`.toLowerCase()
+        return words.some((word) => said.includes(word))
+      })
+      .map((other) => other.id),
+  ]
 }
 
 // ---------- Receipts ----------

@@ -4,7 +4,7 @@
 //   node --experimental-strip-types scripts/check-kinds.ts
 
 import { hebrewDate, hebrewNumber } from '../src/lib/format.ts'
-import { calendarLink, findAmount, formatAmount, isFresh, parseInvite, shapeOf, type Facts } from '../src/lib/kinds.ts'
+import { calendarLink, findAmount, formatAmount, isFresh, orderOf, parcelLetters, parseInvite, shapeOf, shopWords, type Facts } from '../src/lib/kinds.ts'
 
 let failed = false
 function check(name: string, got: unknown, want: unknown) {
@@ -158,6 +158,31 @@ check('a year, without its thousands', hebrewNumber(5787), 'תשפ״ז')
 check('a round year', hebrewNumber(5800), 'ת״ת')
 check('a date', hebrewDate('2026-11-13T12:00:00'), 'ג׳ בכסלו תשפ״ז')
 check('the new year', hebrewDate('2026-09-12T12:00:00'), 'א׳ בתשרי תשפ״ז')
+
+// ---------- Orders: a confirmed order is a parcel on its way ----------
+
+check('an order confirmed, with its number', orderOf('אישור הזמנה #350159', 'תודה על ההזמנה!'), { number: '350159' })
+check('"thank you for choosing us - order number"', orderOf('תודה שבחרתם בחנות - הזמנה מספר: 961104108', 'ההזמנה תטופל בהקדם'), { number: '961104108' })
+check('an English order confirmation', orderOf('Your order #A-1182 is confirmed', ''), { number: '1182' })
+check('an English order number in the text', orderOf('Thanks for your order', 'Order number: 4471239'), { number: '4471239' })
+check('the order\'s invoice is not the order', orderOf('חשבונית מס קבלה - הזמנה 350159', ''), null)
+check('a cancelled order is not on its way', orderOf('ההזמנה שלך בוטלה', ''), null)
+check('a calendar invitation is not an order', orderOf('הזמנה: ישיבת צוות @ יום ג׳ 10:00', ''), null)
+check('an ordinary letter is not an order', orderOf('מה שלומך?', 'ראיתי את ההזמנה לחתונה'), null)
+
+check('a shop is known by its site and its name', shopWords({ name: '"פרדוקס שיווק והפצה בע״מ"', email: 'noreply@paradox-shop.co.il' }), ['paradox-shop', 'פרדוקס'])
+check('an address with no name gives its site only', shopWords({ name: '', email: 'noreply@kspstore.co.il' }), ['kspstore'])
+check('"noreply" is nobody\'s name', shopWords({ name: 'noreply', email: 'no-reply@mail.zabar.example' }), ['zabar'])
+
+const day = (d: number, h = 12) => new Date(Date.UTC(2026, 10, d, h)).toISOString()
+const order = { id: 'o', date: day(28, 21), subject: 'אישור הזמנה #350159', snippet: '', from: { name: 'פרדוקס שיווק והפצה', email: 'noreply@paradox-shop.co.il' } }
+const others = [
+  { id: 'invoice', date: day(28, 21), subject: 'חשבונית מס קבלה', snippet: '', from: { name: 'פרדוקס שיווק והפצה', email: 'no-reply@payments.example' } },
+  { id: 'paid', date: day(28, 22), subject: 'החיוב שלך אצל פרדוקס התקבל', snippet: '', from: { name: 'PayPay', email: 'no-reply@payments.example' } },
+  { id: 'friend', date: day(29), subject: 'נפגשים?', snippet: '', from: { name: 'דנה', email: 'dana@example.com' } },
+  { id: 'old', date: day(10), subject: 'אישור הזמנה ישנה', snippet: '', from: { name: 'פרדוקס', email: 'noreply@paradox-shop.co.il' } },
+]
+check('"arrived" files the order with its invoice and the payment note, nothing else', parcelLetters(order, [order, ...others]), ['o', 'invoice', 'paid'])
 
 if (failed) {
   console.error('\nsome kinds were told apart wrongly')

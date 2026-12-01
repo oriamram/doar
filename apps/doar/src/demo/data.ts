@@ -79,6 +79,8 @@ const liat = { name: 'ליאת רוזן', email: 'liat@rozen-law.example' }
 const teacher = { name: 'המורה של יובל', email: 'kita-gimel@school.example' }
 const bank = { name: 'בנק הדוגמה', email: 'no-reply@bank-dugma.example' }
 const courier = { name: 'שליחויות זריז', email: 'updates@zariz-delivery.example' }
+// A shop that confirms the order and sends its invoice, and never writes when the parcel leaves.
+const gadgets = { name: 'גאדג׳טים פלוס בע״מ', email: 'orders@gadgets-plus.example' }
 const globalPost = { name: 'Global Post', email: 'tracking@globalpost.example' }
 const books = { name: 'חנות הספרים', email: 'orders@sfarim-shop.example' }
 // Subscriptions (made up): a monthly app billed through a payment service, a streaming
@@ -390,6 +392,22 @@ function specs(): Spec[] {
         '<a href="https://zariz-delivery.example/track/RR123456789IL">מעקב אחר המשלוח</a>',
       ),
       labels: ['INBOX', 'UNREAD', UPDATES],
+    },
+    {
+      thread: 't-order',
+      from: gadgets,
+      subject: 'אישור הזמנה #48213',
+      ago: 2900,
+      html: rtl('תודה על ההזמנה!', 'מטען אלחוטי: 89.00 ₪', 'נשלח אליך בימים הקרובים.'),
+      labels: ['INBOX', UPDATES],
+    },
+    {
+      thread: 't-order-invoice',
+      from: gadgets,
+      subject: 'חשבונית מס קבלה - גאדג׳טים פלוס',
+      ago: 2895,
+      html: rtl('מצורפת חשבונית על הזמנה 48213.', '<b>סה״כ: 89.00 ₪</b>'),
+      labels: ['INBOX', UPDATES],
     },
     {
       thread: 't-shoes',

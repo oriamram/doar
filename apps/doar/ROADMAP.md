@@ -415,6 +415,14 @@ Sums are now read in any common currency (signs, words, codes in capitals), with
 and cents written either way, and a receipt's total is read from what the reader sees
 (`letterText`), on the receipt's card and for every row of the spike.
 
+**Orders are parcels too, and "הגיעה" (1 December 2026).** The owner's parcel from one shop
+never showed on the counter: the shop sent an order confirmation and an invoice, and never
+a word about shipping. Now a confirmed order (from the last three weeks, still in the inbox)
+stands on the "חבילות בדרך" strip as "הוזמנה" until a letter says it was delivered, and every
+line of the strip has "הגיעה": it files the parcel's letter with the same shop's letters from
+within four days (its invoice, and the payment service's note that names the shop), with an
+undo. A cancelled order and the invoice itself do not count as orders.
+
 **Opening the mail: left is the bin (22 November 2026).** The owner asked that a card swiped
 left go to the bin instead of being filed. The red "לפח" stamp shows as it goes, ← does
 the same on a PC, the undo note still brings it back, and filing is the "לתיוק" ticket

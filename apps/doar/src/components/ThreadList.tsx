@@ -4,7 +4,7 @@ import { matches } from '../../../../supabase/functions/postman/rules.ts'
 import { shortName } from '../lib/addresses'
 import { newDraft } from '../lib/compose'
 import { countLetters, dayGroup } from '../lib/format'
-import { isFresh, threadShape, type Shape } from '../lib/kinds'
+import { isFresh, orderOf, parcelLetters, threadShape, type Shape } from '../lib/kinds'
 import { mailbox, useMailbox, type Bundle } from '../lib/mailbox'
 import type { Reminder } from '../lib/postman'
 import { ritualQueue, ritualSize, type RitualItem } from '../lib/ritual'
@@ -36,6 +36,9 @@ import { ScheduledList } from './ScheduledList'
 import { Tips } from './Tips'
 import { SenderStamp, TwineBow } from './Postal'
 import { ThreadRow } from './ThreadRow'
+
+/** A confirmed order stands on the counter this many days at most, if nobody says it arrived. */
+const ORDER_DAYS = 21
 
 type RowMenu = { thread: Thread; x: number; y: number }
 
@@ -209,7 +212,6 @@ export function ThreadList({ searching, onSearching, onMenu, onAccount, onLabels
   // What the postman brought and nobody opened yet: with three or more, it can be opened one by one.
   const brought = useMemo(() => (inInbox ? ritualQueue(threads ?? [], settings.bundles ? bundles : [], (thread) => shapes.get(thread.id) ?? { kind: 'letter' }) : []), [inInbox, threads, bundles, settings.bundles, shapes])
   const broughtCount = ritualSize(brought)
-
   // On the counter, above everything: codes that are still good, and parcels on their way.
   const now = useNow()
   const counter = useMemo(() => {
@@ -226,9 +228,15 @@ export function ThreadList({ searching, onSearching, onMenu, onAccount, onLabels
         const key = shape.number ?? thread.id
         if (!seen.has(key)) parcels.push({ thread, shape })
         seen.add(key)
+      } else if (shape?.kind !== 'code' && shape?.kind !== 'parcel' && now - Date.parse(thread.date) < ORDER_DAYS * 86_400_000) {
+        // A confirmed order is a parcel on its way too: many shops never write when it leaves.
+        const order = orderOf(thread.subject, thread.snippet)
+        const key = `order:${order?.number ?? thread.id}`
+        if (order && !seen.has(key)) parcels.push({ thread, shape: { kind: 'parcel', number: order.number, status: 'ordered' } })
+        seen.add(key)
       }
     }
-    return { codes: codes.slice(0, 3), parcels }
+    return { codes: codes.slice(0, 3), parcels, inbox: [...inbox.values()] }
   }, [inInbox, threads, bundles, shapes, now])
 
   // Reaching the end of the list fetches the next page.
@@ -461,7 +469,7 @@ export function ThreadList({ searching, onSearching, onMenu, onAccount, onLabels
           {counter.codes.map(({ thread, code }) => (
             <QueueTicket key={thread.id} thread={thread} code={code} now={now} />
           ))}
-          <ParcelStrip parcels={counter.parcels} />
+          <ParcelStrip parcels={counter.parcels} onArrived={(thread) => mailbox.archive(parcelLetters(thread, counter.inbox))} />
         </div>
       )}
 

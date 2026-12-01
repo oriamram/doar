@@ -314,12 +314,22 @@ try {
   // Measured on the page's own clock (a run with CLOCK set has its own idea of "now").
   const codeDue = await desk.evaluate<number>(`(Object.values(JSON.parse(localStorage.getItem('doar:copied-codes:demo') ?? '{}'))[0] ?? 0) - Date.now()`)
   check('the letter is due in the bin a quarter of an hour from now', Math.abs(codeDue - 15 * 60_000) < 60_000, String(codeDue))
-  check('parcels on their way are counted', (await desk.text('.parcel-strip-head')).includes('2 חבילות בדרך'), await desk.text('.parcel-strip-head'))
+  check('parcels on their way are counted, a confirmed order with them', (await desk.text('.parcel-strip-head')).includes('3 חבילות בדרך'), await desk.text('.parcel-strip-head'))
   await desk.click('.parcel-strip-head')
   await desk.waitFor('.parcel-list')
-  check('and listed, each with its number', (await desk.texts('.parcel-list .parcel-number')).includes('RR123456789IL'), (await desk.texts('.parcel-list .parcel-number')).join(', '))
+  check('and listed, each with its number', (await desk.texts('.parcel-list .parcel-number')).includes('RR123456789IL') && (await desk.texts('.parcel-list .parcel-number')).includes('48213'), (await desk.texts('.parcel-list .parcel-number')).join(', '))
+  const orderLine = (await desk.texts('.parcel-list li')).find((line) => line.includes('48213')) ?? ''
+  check('an order the shop never wrote more about says "הוזמנה"', orderLine.includes('הוזמנה') && orderLine.includes('גאדג׳טים'), orderLine)
   await shot(desk, 'pc-counter')
-  await desk.click('.parcel-strip-head')
+  // "הגיעה": the order and its invoice are filed together, and the parcel leaves the strip; undo brings both back.
+  const arrived = await desk.evaluate<number>(`[...document.querySelectorAll('.parcel-list li')].findIndex((line) => line.textContent.includes('48213'))`)
+  await desk.click('.parcel-list .parcel-arrived', arrived)
+  await desk.waitFor(`(document.querySelector('.parcel-strip-head')?.textContent ?? '').includes('2 חבילות בדרך')`)
+  check('"הגיעה" files the order with its invoice', (await toast(desk)) === '2 מכתבים תויקו', await toast(desk))
+  await desk.clickText('ביטול', '.toast-action')
+  await desk.waitFor(`(document.querySelector('.parcel-strip-head')?.textContent ?? '').includes('3 חבילות בדרך')`)
+  check('and undo puts the order back on the strip', true)
+  if (await desk.count('.parcel-list')) await desk.click('.parcel-strip-head')
 
   // In a bundle, each kind is the object it is.
   await desk.clickText('עדכונים', '.bundle')
@@ -834,10 +844,13 @@ try {
   await book.waitFor(`[...document.querySelectorAll('.spike-amount')].some((cell) => cell.textContent.includes('884'))`, 15_000)
   const kronur = (await book.texts('.spike-amount')).find((sum) => sum.includes('884')) ?? ''
   check('a sum in another currency is read from the letter itself, fees included', kronur.includes('884 kr'), kronur)
-  // The newest month's own rows, added up here per currency, against what its header says.
+  // A month's own rows, added up here per currency, against what its header says.
   // (Which receipts fall in it depends on the day the check runs, so the sums are not fixed.)
   const month = await book.evaluate<{ header: string; rows: Record<string, number> }>(`(() => {
-    const section = document.querySelector('.spike-month')
+    // The first month whose receipts are in more than one currency.
+    const months = [...document.querySelectorAll('.spike-month')]
+    const kinds = (month) => new Set([...month.querySelectorAll('.spike-amount')].map((cell) => cell.textContent.replace(/[0-9.,\s⁦⁩]/g, '')).filter(Boolean)).size
+    const section = months.find((month) => kinds(month) > 1) ?? months[0]
     const rows = {}
     for (const cell of section.querySelectorAll('.spike-amount')) {
       const text = cell.textContent.replace(/[⁦⁩]/g, '')

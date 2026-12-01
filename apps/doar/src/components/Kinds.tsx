@@ -90,7 +90,13 @@ export function QueueTicket({ thread, code, now }: { thread: Thread; code: strin
 }
 
 /** "2 חבילות בדרך": the parcels the inbox knows about, behind one strip. */
-export function ParcelStrip({ parcels }: { parcels: { thread: Thread; shape: Extract<Shape, { kind: 'parcel' }> }[] }) {
+type StripProps = {
+  parcels: { thread: Thread; shape: Extract<Shape, { kind: 'parcel' }> }[]
+  /** "הגיעה": the parcel is here; its letters are filed (with an undo). */
+  onArrived: (thread: Thread) => void
+}
+
+export function ParcelStrip({ parcels, onArrived }: StripProps) {
   const [open, setOpen] = useState(false)
   if (parcels.length === 0) return null
   const waiting = parcels.filter((item) => item.shape.status === 'ready').length
@@ -106,7 +112,7 @@ export function ParcelStrip({ parcels }: { parcels: { thread: Thread; shape: Ext
         <ul className="parcel-list">
           {parcels.map(({ thread, shape }) => (
             <li key={thread.id}>
-              <button type="button" onClick={() => mailbox.open(thread)}>
+              <button type="button" className="parcel-open" onClick={() => mailbox.open(thread)}>
                 <span className="parcel-from ellipsis" dir="auto">
                   {shortName(thread.from)}
                 </span>
@@ -118,6 +124,9 @@ export function ParcelStrip({ parcels }: { parcels: { thread: Thread; shape: Ext
                     {shape.number}
                   </span>
                 )}
+              </button>
+              <button type="button" className="parcel-arrived" onClick={() => onArrived(thread)} title="החבילה אצלי: המכתבים שלה לתיוק">
+                הגיעה
               </button>
             </li>
           ))}
