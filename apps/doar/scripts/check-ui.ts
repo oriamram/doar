@@ -424,6 +424,19 @@ try {
   await desk.waitFor(`![...document.querySelectorAll('.thread-row .subject')].some((el) => el.textContent.includes('מבצעי סוף העונה'))`, 6000)
   check('left alone, the sender is refused and the letter goes to the bin', true)
 
+  // A list can be left without refusing its sender.
+  await desk.clickText('טיסות לאתונה', '.thread-row .subject')
+  await desk.waitFor('.ticket-leave')
+  await desk.click('.ticket-leave')
+  check('"leave the list" gives five seconds to change your mind', (await toast(desk)).includes('להסיר אותך מרשימת התפוצה'), await toast(desk))
+  await desk.waitFor('.left-note', 12_000)
+  check(
+    'then the list is asked, the letter says so, and the sender is not refused',
+    (await desk.text('.left-note')).startsWith('ביקשת הסרה מהרשימה') && (await desk.count('.ticket-leave')) === 0 && (await toast(desk)).includes('קיבלו בקשת הסרה') && (await desk.evaluate<number>('window.__doarDemo.marks.length')) === 1,
+    `${await desk.text('.left-note')} | ${await toast(desk)}`,
+  )
+  await shot(desk, 'pc-left-list')
+
   // A sender's card, from the stamp on the envelope.
   await toInbox()
   await desk.clickText('תמונות מהשבת', '.thread-row .subject')

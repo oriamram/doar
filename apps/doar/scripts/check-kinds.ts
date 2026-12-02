@@ -4,6 +4,7 @@
 //   node --experimental-strip-types scripts/check-kinds.ts
 
 import { hebrewDate, hebrewNumber } from '../src/lib/format.ts'
+import { footLink, wayOut } from '../src/lib/unsubscribe.ts'
 import { calendarLink, findAmount, formatAmount, isFresh, orderOf, parcelLetters, parseInvite, shapeOf, shopWords, type Facts } from '../src/lib/kinds.ts'
 
 let failed = false
@@ -183,6 +184,18 @@ const others = [
   { id: 'old', date: day(10), subject: 'אישור הזמנה ישנה', snippet: '', from: { name: 'פרדוקס', email: 'noreply@paradox-shop.co.il' } },
 ]
 check('"arrived" files the order with its invoice and the payment note, nothing else', parcelLetters(order, [order, ...others]), ['o', 'invoice', 'paid'])
+
+// ---------- Leaving a mailing list ----------
+
+check('one click, from the header', wayOut('<https://list.example/u?x=1>, <mailto:leave@list.example?subject=unsubscribe>', 'List-Unsubscribe=One-Click', '', ''), { url: 'https://list.example/u?x=1', mailto: 'leave@list.example?subject=unsubscribe', oneClick: true, page: 'https://list.example/u?x=1' })
+check('an email only', wayOut('<mailto:leave@list.example>', '', '', ''), { url: undefined, mailto: 'leave@list.example', oneClick: false, page: undefined })
+check('no header: the link at the foot', wayOut('', '', '<p>מבצע!</p><p>להסרה מרשימת התפוצה <a href="https://shop.example/remove?u=9">לחצו כאן</a></p>', ''), { url: undefined, mailto: undefined, oneClick: false, page: 'https://shop.example/remove?u=9' })
+check('a link whose own words say "unsubscribe"', footLink('<a href="https://news.example/a">לכתבה</a> <a href="https://news.example/u/77">Unsubscribe</a>'), 'https://news.example/u/77')
+check('a forum\'s "cancel the subscription to this forum"', footLink('<div class="unsubscribelink"><a href="https://forum.example/subscribe.php?id=3">ביטול המנוי לפורום זה</a></div>'), 'https://forum.example/subscribe.php?id=3')
+check('"להסרה" in plain text', footLink('', 'תודה!\nלהסרה: https://list.example/r/4'), 'https://list.example/r/4')
+check('"למען הסר ספק" is not a way out', footLink('<p>למען הסר ספק, החנות רשאית לבטל הזמנה. <a href="https://shop.example/terms">לחצו כאן</a></p>'), null)
+check('a whole block wrapped in a link is not the removal link', footLink(`<a href="https://shop.example/deal">${'מבצע גדול על כל המוצרים '.repeat(5)}הסרה</a>`), null)
+check('a service letter has no way out', wayOut('', '', '<p>הקוד שלך הוא 419716</p><a href="https://site.example/help">עזרה</a>', ''), undefined)
 
 if (failed) {
   console.error('\nsome kinds were told apart wrongly')

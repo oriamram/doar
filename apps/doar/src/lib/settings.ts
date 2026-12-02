@@ -28,6 +28,8 @@ export type Settings = {
   binCopiedCodes: boolean
   /** Corrections to the subscriptions: senders you said are one ("add") or are not ("drop"), by site. */
   subscriptions: { add: string[]; drop: string[] }
+  /** Mailing lists you asked to be taken off: when you asked, by the sender's address. */
+  unsubscribed: Record<string, string>
 }
 
 const DEFAULTS: Settings = {
@@ -44,6 +46,7 @@ const DEFAULTS: Settings = {
   trusted: [],
   binCopiedCodes: true,
   subscriptions: { add: [], drop: [] },
+  unsubscribed: {},
 }
 
 /**
@@ -51,7 +54,7 @@ const DEFAULTS: Settings = {
  * them when it starts. The rest (day or night, sounds, which tips were put away)
  * belong to the device they were chosen on.
  */
-const SHARED = ['signature', 'undoSendSeconds', 'bundles', 'remoteImages', 'notKinds', 'trusted', 'hebrewDate', 'subscriptions'] as const
+const SHARED = ['signature', 'undoSendSeconds', 'bundles', 'remoteImages', 'notKinds', 'trusted', 'hebrewDate', 'subscriptions', 'unsubscribed'] as const
 type SharedKey = (typeof SHARED)[number]
 
 const KEY = storageKey('doar:settings')

@@ -1218,6 +1218,21 @@
   opacity: 0.5;
 }
 
+.ticket-leave:disabled {
+  opacity: 0.5;
+}
+
+/* "You asked to leave this list": a pencilled line above the tickets. */
+.left-note {
+  margin: 0 0 10px;
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.left-note[data-still] {
+  color: var(--ink-red);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .returned-stamp {
     animation: none;

@@ -5,6 +5,7 @@ import { clearGoogleAccessToken, getGoogleAccessToken } from './googleToken'
 import { base64UrlToBytes } from './mime'
 import { report } from './report'
 import * as store from './store'
+import { wayOut } from './unsubscribe'
 
 /**
  * Gmail REST API client. Calls go straight from this device to Google;
@@ -463,13 +464,11 @@ function toMessage(message: GmailMessage): Message {
   const { payload } = message
   const html = findPart(payload, 'text/html')
   const text = findPart(payload, 'text/plain')
-  const bodyText = text ? decodePart(text) : html ? htmlToText(decodePart(html)) : ''
+  const htmlBody = html ? decodePart(html) : ''
+  const bodyText = text ? decodePart(text) : html ? htmlToText(htmlBody) : ''
   const attachments: Attachment[] = []
   collectAttachments(payload, message.id, attachments)
 
-  const unsubscribe = header(payload, 'List-Unsubscribe')
-  const unsubscribeUrl = unsubscribe.match(/<(https:\/\/[^>]+)>/i)?.[1]
-  const unsubscribeMailto = unsubscribe.match(/<mailto:([^>]+)>/i)?.[1]
   const calendar = findPart(payload, 'text/calendar')
 
   return {
@@ -483,7 +482,7 @@ function toMessage(message: GmailMessage): Message {
     subject: decodeWords(header(payload, 'Subject')),
     date: new Date(Number(message.internalDate)).toISOString(),
     snippet: decodeEntities(message.snippet),
-    bodyHtml: html ? decodePart(html) : textToHtml(bodyText),
+    bodyHtml: html ? htmlBody : textToHtml(bodyText),
     bodyText,
     attachments,
     labelIds: message.labelIds ?? [],
@@ -491,7 +490,7 @@ function toMessage(message: GmailMessage): Message {
     messageIdHeader: header(payload, 'Message-ID'),
     inReplyTo: header(payload, 'In-Reply-To'),
     references: header(payload, 'References'),
-    unsubscribe: unsubscribeUrl || unsubscribeMailto ? { url: unsubscribeUrl, mailto: unsubscribeMailto } : undefined,
+    unsubscribe: wayOut(header(payload, 'List-Unsubscribe'), header(payload, 'List-Unsubscribe-Post'), htmlBody, bodyText),
     bulk: isBulk(payload),
     auth: (payload.headers ?? []).filter((h) => h.name.toLowerCase() === 'authentication-results').map((h) => h.value),
     calendar: calendar ? decodePart(calendar) : undefined,

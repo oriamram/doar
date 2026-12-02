@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import type { Contact } from '../types'
-import { BellIcon, ClockIcon, CopyIcon, HandIcon, HoldIcon, ParcelIcon, SendIcon } from './icons'
+import { BellIcon, ClockIcon, CopyIcon, HandIcon, LeaveIcon, HoldIcon, ParcelIcon, SendIcon } from './icons'
 import { SenderStamp, TwineBow } from './Postal'
 
 // The guide's pictures. Each is the real object from the app, small: the same paper, the
@@ -207,6 +207,19 @@ const ART: Record<string, () => ReactNode> = {
       <span className="a-express-env">
         <b>אמא</b>
         <span className="express-mark">אקספרס</span>
+      </span>
+    </span>
+  ),
+  leave: () => (
+    <span className="a-letter">
+      <Lines />
+      <span className="a-returned a-left">
+        <LeaveIcon />
+        <span>
+          ירדת
+          <br />
+          מהרשימה
+        </span>
       </span>
     </span>
   ),

@@ -415,6 +415,18 @@ Sums are now read in any common currency (signs, words, codes in capitals), with
 and cents written either way, and a receipt's total is read from what the reader sees
 (`letterText`), on the receipt's card and for every row of the spike.
 
+**Leaving a list without refusing the sender (2 December 2026).** The owner asked for an
+unsubscribe button that really works. "החזר לשולח" did two things at once (leave the list
+and send all the sender's mail to the bin), which is wrong for a shop whose receipts you
+still want. Now "הסרה מהרשימה" stands on its own, on every letter that offers a way out,
+best first: the list's one-click request (sent by the server), else the email it names,
+else its own page, opened from the tap. Many Israeli senders put no List-Unsubscribe
+header and only "להסרה לחצו כאן" at the foot; that link is found too (and "למען הסר ספק"
+is not one). When you asked is kept per sender on every device; a letter from them more
+than three days later says, in red, that they are still writing, and offers "החזר לשולח".
+A look at the owner's last 50 letters: 14 one-click lists, one forum with only a foot link,
+one newsletter with no way out at all (there "החזר לשולח" is the answer).
+
 **Orders are parcels too, and "הגיעה" (1 December 2026).** The owner's parcel from one shop
 never showed on the counter: the shop sent an order confirmation and an invoice, and never
 a word about shipping. Now a confirmed order (from the last three weeks, still in the inbox)

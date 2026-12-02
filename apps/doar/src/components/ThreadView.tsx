@@ -26,6 +26,7 @@ import {
   HandIcon,
   HoldIcon,
   InboxIcon,
+  LeaveIcon,
   MailIcon,
   MoreIcon,
   NoteIcon,
@@ -50,6 +51,12 @@ const KNOWN = isDemo ? [...KNOWN_SENDERS, ...DEMO_KNOWN] : KNOWN_SENDERS
 const isCalendarFile = (file: { mimeType: string; filename: string }) => /^(?:text\/calendar|application\/ics)$/i.test(file.mimeType) || /\.ics$/i.test(file.filename)
 
 /** What an open letter is, now that all of it can be read. */
+/** A list is given a few days to honor a request to leave; a letter after that means it did not. */
+const LIST_GRACE_MS = 3 * 86_400_000
+
+/** "ביקשת הסרה ב־2 בדצמבר". */
+const askedDay = (iso: string) => new Date(iso).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })
+
 function letterShape(letter: Message, thread: Thread, notKinds: Record<string, string[]>): Shape {
   const subject = letter.subject || thread.subject
   const shape = shapeOf({
@@ -106,7 +113,7 @@ type Props = {
 }
 
 export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPerson, bare = false }: Props) {
-  const { labels, openRevision, me, reminders, marks, returning, notes } = useMailbox()
+  const { labels, openRevision, me, reminders, marks, returning, leaving, notes } = useMailbox()
   const note = notes[thread.id] ?? ''
   // The pen is down: a new note is being written (an existing one opens by a press on it).
   const [noting, setNoting] = useState(false)
@@ -116,7 +123,7 @@ export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPer
     window.addEventListener('doar:note', write)
     return () => window.removeEventListener('doar:note', write)
   }, [bare])
-  const { notKinds, trusted, hebrewDate: showHebrewDate } = useSettings()
+  const { notKinds, trusted, unsubscribed, hebrewDate: showHebrewDate } = useSettings()
   // The device's voice is reading this letter aloud.
   const [reading, setReading] = useState(false)
   useEffect(() => hush, [])
@@ -165,6 +172,11 @@ export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPer
   // The latest letter that isn't yours: what the conversation "is", and what the inspector looks at.
   const subject = letters.findLast((message) => !mine(message))
   const shape = subject ? letterShape(subject, thread, notKinds) : LETTER
+  // Its mailing list: how to leave it, and whether you already asked.
+  const way = subject?.unsubscribe
+  const askedAt = subject ? unsubscribed[subject.from.email.toLowerCase()] : undefined
+  const stillWriting = !!askedAt && !!subject && Date.parse(subject.date) - Date.parse(askedAt) > LIST_GRACE_MS
+  const beingLeft = leaving.has(id)
   const findings = new Map<string, Finding>()
   for (const message of letters) {
     if (mine(message)) continue
@@ -305,6 +317,12 @@ export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPer
                   >
                     <ExpressIcon />
                     {express ? 'להסיר אקספרס מהשולח' : 'אקספרס: להתריע תמיד על השולח'}
+                  </button>
+                )}
+                {subject && way && !askedAt && !inSpam && !inTrash && !refused && (
+                  <button role="menuitem" className="menu-item" onClick={pick(() => mailbox.leaveList(thread, subject))}>
+                    <LeaveIcon />
+                    הסרה מרשימת התפוצה
                   </button>
                 )}
                 {subject && !inSpam && !inTrash && !refused && (
@@ -483,6 +501,12 @@ export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPer
         )
       })}
 
+      {subject && askedAt && !refused && !inTrash && (
+        <p className="left-note" data-still={stillWriting || undefined}>
+          {stillWriting ? `ביקשת הסרה מהרשימה ב־${askedDay(askedAt)}, והם עדיין כותבים. „החזר לשולח” יעצור אותם.` : `ביקשת הסרה מהרשימה ב־${askedDay(askedAt)}.`}
+        </p>
+      )}
+
       {last && !inTrash && !bare && (
         <div className="reply-bar">
           <button className="ticket ticket-main" onClick={() => mailbox.reply(last, 'reply')}>
@@ -499,8 +523,15 @@ export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPer
             <ForwardIcon />
             העבר
           </button>
-          {/* Mail from a list is answered by sending it back. */}
-          {subject && (subject.bulk || shape.kind === 'leaflet') && !refused && !inSpam && (
+          {/* A list can be left while the sender's other mail keeps coming. */}
+          {subject && way && !askedAt && !refused && !beingReturned && !inSpam && (
+            <button className="ticket ticket-leave" onClick={() => mailbox.leaveList(thread, subject)} disabled={beingLeft}>
+              <LeaveIcon />
+              הסרה מהרשימה
+            </button>
+          )}
+          {/* Mail from a list, or a list that did not let go, is answered by sending it back. */}
+          {subject && (subject.bulk || shape.kind === 'leaflet' || stillWriting) && !refused && !inSpam && (
             <button className="ticket ticket-return" onClick={() => mailbox.returnToSender(thread, subject)} disabled={beingReturned}>
               <HandIcon />
               החזר לשולח

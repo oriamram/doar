@@ -86,6 +86,8 @@ export type MailboxState = {
   hours: postman.Hours | null
   /** Letters being returned to their sender right now: the stamp is on, and "undo" is still open. */
   returning: ReadonlySet<string>
+  /** Conversations whose mailing list is being asked to let you go (the five seconds to change your mind). */
+  leaving: ReadonlySet<string>
   /** What Doar's server last said about itself; null until it has answered once. */
   server: ServerInfo | null
   online: boolean
@@ -137,6 +139,7 @@ function blank(me: Contact): MailboxState {
     notes: {},
     hours: null,
     returning: EMPTY,
+    leaving: EMPTY,
     server: null,
     online: navigator.onLine,
   }
@@ -756,11 +759,11 @@ function returnToSender(thread: Thread, message: Message) {
         const answer = await postman.unsubscribe(message.id)
         if (answer.done !== 'posted') {
           if (answer.mailto) await mailUnsubscribe(answer.mailto)
-          else page = answer.url
+          else page = answer.url ?? message.unsubscribe.page ?? null
         }
       } catch {
         // The sender is refused either way; only the request to the list did not go out.
-        page = message.unsubscribe.url ?? null
+        page = message.unsubscribe.page ?? null
       }
     }
     trash([thread.id], { quiet: true })
@@ -773,6 +776,83 @@ function returnToSender(thread: Thread, message: Message) {
 
   let undone = false
   toast(`הוחזר לשולח. מכתבים מ־${shortName(sender)} יגיעו מעכשיו ישר לאשפה.`, {
+    duration: 5000,
+    countdown: true,
+    action: {
+      label: 'ביטול',
+      run: () => {
+        undone = true
+        done()
+      },
+    },
+    onExpire: () => {
+      if (!undone) void carryOut()
+    },
+  })
+}
+
+/** Open a list's own removal page, in the browser (the app's shell hands it to the phone's browser). */
+function openPage(url: string) {
+  window.open(url, '_blank', 'noopener')
+}
+
+/**
+ * Leave a mailing list, and keep receiving everything else from the sender: the list is
+ * asked the proper way (its "one click" request, sent by the server; else the email it
+ * names; else its own page, opened for you). When you asked is remembered on every device,
+ * so a letter that still comes days later can say so. Five seconds to change your mind,
+ * except for a page, which opens at once (a browser opens pages only straight from a tap).
+ */
+function leaveList(thread: Thread, message: Message) {
+  const way = message.unsubscribe
+  const address = message.from.email.toLowerCase()
+  if (!way || !address || state.leaving.has(thread.id)) return
+  const name = shortName(message.from)
+  const remember = () => updateSettings({ unsubscribed: { ...getSettings().unsubscribed, [address]: new Date().toISOString() } })
+
+  if (!way.oneClick && !way.mailto) {
+    if (!way.page) return
+    openPage(way.page)
+    remember()
+    toast(`נפתח דף ההסרה של ${name}. מאשרים שם, ודואר יזכור שביקשת.`, { duration: 7000 })
+    return
+  }
+
+  const done = () => set({ leaving: new Set([...state.leaving].filter((id) => id !== thread.id)) })
+  set({ leaving: new Set([...state.leaving, thread.id]) })
+  tapHaptic()
+
+  const carryOut = async () => {
+    let asked = false
+    if (way.oneClick) {
+      try {
+        asked = (await postman.unsubscribe(message.id)).done === 'posted'
+      } catch {
+        // The server or the list did not answer; the email below is the next way.
+      }
+    }
+    if (!asked && way.mailto) {
+      try {
+        await mailUnsubscribe(way.mailto)
+        asked = true
+      } catch {
+        // Gmail would not send it; the page is the last way.
+      }
+    }
+    done()
+    if (asked) {
+      remember()
+      toast(`${name} קיבלו בקשת הסרה. אם ימשיכו לכתוב, דואר יגיד לך.`, { duration: 6000 })
+    } else if (way.page) {
+      const page = way.page
+      toast(`${name} לא ענו לבקשה. אפשר להסיר בדף שלהם.`, { duration: 9000, action: { label: 'לדף ההסרה', run: () => (openPage(page), remember()) } })
+    } else {
+      toast('הבקשה לא יצאה. נסו שוב בעוד רגע.', { tone: 'error' })
+    }
+  }
+
+  let undone = false
+  toast(`מבקשים מ־${name} להסיר אותך מרשימת התפוצה.`, {
     duration: 5000,
     countdown: true,
     action: {
@@ -1673,6 +1753,7 @@ export const mailbox = {
   removeMark,
   setHours,
   returnToSender,
+  leaveList,
   setNote,
   notKind,
   trustSender,

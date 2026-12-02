@@ -1,3 +1,4 @@
+import type { WayOut } from './lib/unsubscribe'
 export type Contact = {
   name: string
   email: string
@@ -71,8 +72,8 @@ export type Message = {
   messageIdHeader: string
   inReplyTo: string
   references: string
-  /** Where a newsletter says you can unsubscribe. */
-  unsubscribe?: { url?: string; mailto?: string }
+  /** How to leave the mailing list this letter came through (see lib/unsubscribe.ts). */
+  unsubscribe?: WayOut
   /** It came through a mailing list. */
   bulk: boolean
   /** What the receiving servers concluded about the sender ("Authentication-Results"), in order. */

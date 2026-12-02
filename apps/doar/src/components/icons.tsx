@@ -318,6 +318,13 @@ export const HandIcon = () => (
   </Icon>
 )
 
+/** Leaving a mailing list: an envelope, struck through. */
+export const LeaveIcon = () => (
+  <Icon>
+    <path d="M3.5 6.5h17v11h-17zM3.5 6.5l8.5 6.2 8.5-6.2M4 20 20 4" />
+  </Icon>
+)
+
 /** The stamp album: a book with a stamp on its page. */
 export const AlbumIcon = () => (
   <Icon>
