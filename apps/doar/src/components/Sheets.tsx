@@ -550,8 +550,10 @@ export function RulesSheet({ from: startFrom = '', labelId: startLabel = '', onC
             const label = labels.find((other) => other.id === rule.labelId)
             return (
               <li key={rule.id}>
-                <span className="rule-from ellipsis" dir="ltr">
-                  {rule.match}
+                {/* "@gov.il" is a whole site and everything under it: read "כל gov.il". */}
+                <span className="rule-from ellipsis">
+                  {rule.match.startsWith('@') && <span className="rule-whole">כל </span>}
+                  <bdi dir="ltr">{rule.match.replace(/^@/, '')}</bdi>
                 </span>
                 {label ? <LabelTape label={label} /> : <span className="rule-gone">תווית שנמחקה</span>}
                 <button type="button" className="icon-btn" onClick={() => void mailbox.removeRule(rule.id)} aria-label={`הסרת הכלל של ${rule.match}`} title="הסרת הכלל">
@@ -597,7 +599,7 @@ export function RulesSheet({ from: startFrom = '', labelId: startLabel = '', onC
             autoCorrect="off"
             spellCheck={false}
           />
-          <span className="setting-note">כתובת מלאה, או שם אתר כמו gov.il כדי לתפוס את כל מי ששולח ממנו ומכל האתרים שתחתיו.</span>
+          <span className="setting-note">כתובת מלאה, או שם אתר כמו <bdi dir="ltr">gov.il</bdi> כדי לתפוס את כל מי ששולח ממנו ומכל האתרים שתחתיו.</span>
         </label>
         <label className="setting">
           <span className="setting-title">איזו תווית</span>

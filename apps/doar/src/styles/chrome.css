@@ -1139,6 +1139,12 @@
   border-bottom: 1px dashed var(--ink-rule);
 }
 
+/* "כל gov.il": the word in the letter's own hand, the site in type. */
+.rule-whole {
+  font-family: var(--sans);
+  font-weight: 700;
+}
+
 /* Addresses read left to right; keep them against the row's start. */
 .rule-from {
   flex: 1;
