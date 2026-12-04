@@ -597,7 +597,7 @@ export function RulesSheet({ from: startFrom = '', labelId: startLabel = '', onC
             autoCorrect="off"
             spellCheck={false}
           />
-          <span className="setting-note">כתובת מלאה, או רק שם האתר שאחרי ה־@, כדי לתפוס את כל מי ששולח ממנו.</span>
+          <span className="setting-note">כתובת מלאה, או שם אתר כמו gov.il כדי לתפוס את כל מי ששולח ממנו ומכל האתרים שתחתיו.</span>
         </label>
         <label className="setting">
           <span className="setting-title">איזו תווית</span>

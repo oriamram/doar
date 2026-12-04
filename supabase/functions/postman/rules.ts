@@ -13,7 +13,7 @@ export function senderAddress(from: string): string {
 /**
  * Tidy what a person typed into a rule. A full address stays an address
  * ("dana@example.com"); anything that names a site becomes that whole domain
- * ("@example.com", from "example.com", "@example.com" or "https://www.example.com/page").
+ * ("@example.com", from "example.com", "@example.com", "*.example.com" or "https://www.example.com/page").
  * Null when it is neither.
  */
 export function normalizeMatch(input: string): string | null {
@@ -24,6 +24,8 @@ export function normalizeMatch(input: string): string | null {
   text = text
     .replace(/^[a-z]+:\/\//, '')
     .replace(/^@/, '')
+    // "*.gov.il": a star means every site under it, which a domain rule already covers.
+    .replace(/^\*\.?/, '')
     .replace(/^www\./, '')
     .split(/[/?#]/)[0]!
   return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(text) ? `@${text}` : null
