@@ -85,10 +85,11 @@ const ART: Record<string, () => ReactNode> = {
   ),
   invite: () => (
     <span className="a-invite">
-      <span className="invite-date">
-        <span className="invite-month">נוב׳</span>
-        <span className="invite-day">12</span>
-        <span className="invite-weekday">יום ה׳</span>
+      <span className="tearoff">
+        <span className="tearoff-rings" />
+        <span className="tearoff-month">נובמבר</span>
+        <span className="tearoff-day">12</span>
+        <span className="tearoff-weekday">יום חמישי</span>
       </span>
     </span>
   ),

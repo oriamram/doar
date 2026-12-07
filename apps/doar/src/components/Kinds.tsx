@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { formatCode } from '../../../../supabase/functions/postman/codes.ts'
 import { shortName } from '../lib/addresses'
 import { copyText } from '../lib/clipboard'
-import { formatAgo } from '../lib/format'
+import { formatAgo, hebrewNumber } from '../lib/format'
 import { datesIn } from '../lib/dates'
 import { getAttachmentBytes, letterText } from '../lib/gmail'
 import { calendarLink, formatAmount, isFresh, KIND_NAMES, parseInvite, STATUS_TEXT, type Invite, type Kind, type Shape } from '../lib/kinds'
@@ -169,44 +169,78 @@ function useInvite(message: Message, wanted: boolean): Invite | null {
   return inline ?? fetched
 }
 
+/** "יג בטבת": the Hebrew day and month, without the year. */
+function hebrewDay(date: Date): string {
+  const parts = new Intl.DateTimeFormat('he-u-ca-hebrew-nu-latn', { day: 'numeric', month: 'long' }).formatToParts(date)
+  const part = (type: string) => parts.find((item) => item.type === type)?.value ?? ''
+  return `${hebrewNumber(Number(part('day')))} ב${part('month')}`
+}
+
+const clock = (date: Date) => date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
+const clockOf = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+
+/**
+ * A day on the calendar: the page torn off a desk calendar on the right, and a diary page
+ * beside it whose every line (the title, each hour of the program, the place) is written
+ * on its own ruled line.
+ */
 function InviteCard({ invite }: { invite: Invite }) {
-  const { start, end, allDay } = invite
-  const time = (date: Date) => date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' })
+  const { start, end, allDay, agenda } = invite
   const sameDay = !end || end.toDateString() === start.toDateString() || (allDay && end.getTime() - start.getTime() <= 86_400_000)
   const when = allDay
     ? sameDay
       ? 'כל היום'
       : `עד ${new Date(end!.getTime() - 86_400_000).toLocaleDateString('he-IL', { day: 'numeric', month: 'long' })}`
     : end && sameDay
-      ? `${time(start)} עד ${time(end)}`
-      : time(start)
+      ? `${clock(start)}–${clock(end)}`
+      : clock(start)
   return (
     <>
-      <span className="invite-date" aria-hidden="true">
-        <span className="invite-month">{start.toLocaleDateString('he-IL', { month: 'short' })}</span>
-        <span className="invite-day">{start.getDate()}</span>
-        <span className="invite-weekday">{start.toLocaleDateString('he-IL', { weekday: 'short' })}</span>
+      <span className="tearoff" aria-hidden="true">
+        <span className="tearoff-rings" />
+        <span className="tearoff-month">
+          {start.toLocaleDateString('he-IL', { month: 'long' })} {start.getFullYear()}
+        </span>
+        <span className="tearoff-day">{start.getDate()}</span>
+        <span className="tearoff-weekday">{start.toLocaleDateString('he-IL', { weekday: 'long' })}</span>
+        <span className="tearoff-hebrew">{hebrewDay(start)}</span>
       </span>
-      <span className="kind-main">
-        <span className="kind-title" dir="auto">
+      <span className="diary">
+        <span className="diary-line diary-title" dir="auto">
           {invite.cancelled ? 'בוטל: ' : ''}
           {invite.title || 'הזמנה'}
         </span>
-        <span className="kind-sub">
-          {start.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })} · {when}
-        </span>
+        <span className="sr-only">{start.toLocaleDateString('he-IL', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+        {agenda ? (
+          agenda.map((row) => (
+            <span key={row.minutes} className="diary-line">
+              <b className="diary-hour">{clockOf(row.minutes)}</b>
+              <span className="diary-text" dir="auto">
+                {row.text}
+              </span>
+            </span>
+          ))
+        ) : (
+          <span className="diary-line">
+            <b className="diary-hour" dir={allDay ? undefined : 'ltr'} data-words={allDay || undefined}>
+              {when}
+            </b>
+          </span>
+        )}
         {invite.location && (
-          <span className="kind-sub" dir="auto">
+          <span className="diary-line diary-place" dir="auto">
             {invite.location}
           </span>
         )}
+        {!invite.cancelled && (
+          <span className="diary-foot">
+            <a className="kind-action" href={calendarLink(invite)} target="_blank" rel="noopener noreferrer">
+              <CalendarIcon />
+              ליומן
+            </a>
+          </span>
+        )}
       </span>
-      {!invite.cancelled && (
-        <a className="kind-action" href={calendarLink(invite)} target="_blank" rel="noopener noreferrer">
-          <CalendarIcon />
-          ליומן
-        </a>
-      )}
     </>
   )
 }

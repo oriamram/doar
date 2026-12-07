@@ -213,6 +213,12 @@ check(
   event('מועדון החלל מזמין אתכם להרצאה', 'האירוע יתקיים ביום רביעי, יג בטבת, 23 בדצמבר 2026, באולם הגדול בקמפוס, דרך הדוגמה 1, רעננה\nאפשר להצטרף גם בזום\n17:30 התכנסות וכיבוד קל\n18:00 הרצאה\n19:00 סיום משוער'),
   [{ start: '23.12.2026 17:30', end: '19:00', place: 'אולם הגדול בקמפוס, דרך הדוגמה 1, רעננה', title: 'מועדון החלל מזמין אתכם להרצאה' }],
 )
+check(
+  "the lecture's program, hour by hour",
+  datesIn('הרצאה', '23 בדצמבר 2026, באולם הגדול\n17:30 התכנסות וכיבוד קל\n18:00 הרצאה: גלים מהחלל\n19:00 סיום משוער', sent, sent)[0]?.agenda,
+  [{ minutes: 17 * 60 + 30, text: 'התכנסות וכיבוד קל' }, { minutes: 18 * 60, text: 'הרצאה: גלים מהחלל' }, { minutes: 19 * 60, text: 'סיום משוער' }],
+)
+check('one hour is no program', datesIn('אסיפה', 'ב־15.12 בשעה 18:00', sent, sent)[0]?.agenda, undefined)
 check('a day in numbers with an hour range', event('אסיפת הורים', 'נפגשים ב־15.12 בין 18:00–19:30 בכיתה.'), [{ start: '15.12.2026 18:00', end: '19:30', place: '', title: 'אסיפת הורים' }])
 check('a day with no hour is all day', event('Fwd: חופשה', 'המשרד סגור ביום ראשון, 3 בינואר.'), [{ start: '3.1.2027', end: null, place: '', title: 'חופשה' }])
 check('an English date with pm', event('Webinar', 'Join us on December 15, 2026 at 7pm (Israel time).'), [{ start: '15.12.2026 19:00', end: null, place: '', title: 'Webinar' }])

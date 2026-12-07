@@ -147,8 +147,22 @@ export function datesIn(subject: string, text: string, received: Date, now = new
     if (!opening && startOfDay(start).getTime() === startOfDay(received).getTime()) return
     if (events.some((event) => event.start.getTime() === start.getTime() || (event.allDay && !opening && startOfDay(event.start).getTime() === startOfDay(start).getTime()))) return
 
+    // The program: two hours or more after the day, each with the words that follow it.
+    const agenda =
+      after.length >= 2
+        ? after.slice(0, 6).map((hour, at) => ({
+            minutes: hour.minutes,
+            text: body
+              .slice(hour.end, Math.min(after[at + 1]?.at ?? Infinity, hour.end + 60))
+              .split('\n')[0]!
+              .replace(/^[\s:–—-]+/, '')
+              .replace(/[\s,;]+$/, '')
+              .trim(),
+          }))
+        : undefined
+
     const place = PLACE.exec(body.slice(found.end, found.end + 220))?.[1]?.trim().replace(/[,;]\s*$/, '') ?? ''
-    events.push({ title: titleOf(subject), start, end, allDay: !opening, location: place, organizer: '', cancelled: false })
+    events.push({ title: titleOf(subject), start, end, allDay: !opening, location: place, organizer: '', cancelled: false, ...(agenda && agenda.every((row) => row.text) ? { agenda } : {}) })
   })
   // A day written once with its hour and once without is one event, the one with the hour.
   const timed = events.filter((event) => !event.allDay).map((event) => startOfDay(event.start).getTime())

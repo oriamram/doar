@@ -911,30 +911,66 @@
   line-height: 1.2;
 }
 
-/* An invitation: a card with the day torn off a calendar. */
+/* A day on the calendar: a page torn off a desk calendar, beside a ruled diary page. */
 .kind-card[data-kind='invitation'] {
   --paper: var(--sheet-letter);
-  outline: 1px solid var(--ink-rule);
-  outline-offset: -5px;
+  --rule: 30px;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 16px 32px;
 }
 
-.invite-date {
+/* A date found in a letter's words has no "this is not…" at its foot. */
+.kind-card[data-found] {
+  padding-bottom: 18px;
+}
+
+.diary-hour[data-words] {
+  font-family: inherit;
+}
+
+/* The torn-off page: two rings at its head, the month in red, the day large. */
+.tearoff {
+  position: relative;
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 62px;
-  overflow: hidden;
-  border-radius: 3px;
+  width: 92px;
+  margin-top: 8px;
+  padding-bottom: 9px;
   background: var(--stamp-paper);
   box-shadow:
     0 0 0 1px var(--ink-rule),
-    0 1px 2px rgba(60, 40, 10, 0.2);
+    0 2px 3px rgba(60, 40, 10, 0.18);
+  rotate: 1.5deg;
+  /* The foot is torn along the perforation. */
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 4px) no-repeat,
+    radial-gradient(circle 3px at 50% 100%, transparent 96%, #000) bottom / 8px 8px repeat-x;
 }
 
-.invite-month {
+.tearoff-rings {
+  position: absolute;
+  inset: -9px 18px auto;
+  display: flex;
+  justify-content: space-between;
+  height: 16px;
+}
+
+.tearoff-rings::before,
+.tearoff-rings::after {
+  content: '';
+  width: 8px;
+  height: 16px;
+  border: 2px solid #8a7a5c;
+  border-radius: 5px;
+  background: transparent;
+}
+
+.tearoff-month {
   align-self: stretch;
-  padding: 2px 0;
+  padding: 9px 2px 3px;
   background: var(--ink-red);
   color: var(--cream);
   font-size: 12.5px;
@@ -942,22 +978,117 @@
   text-align: center;
 }
 
-.invite-day {
+.tearoff-day {
   font-family: var(--mono);
-  font-size: 1.75rem;
+  font-size: 2.6rem;
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 1.15;
 }
 
-.invite-weekday {
-  padding-bottom: 4px;
+.tearoff-weekday {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.tearoff-hebrew {
+  align-self: stretch;
+  margin: 5px 8px 0;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ink-rule);
   font-size: 12px;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* The diary page: ruled every --rule pixels, with a red margin; each line of writing
+   is exactly one rule high and sits on its line. */
+.diary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid rgba(166, 58, 38, 0.35);
+  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--ink-rule) calc(var(--rule) - 1px) var(--rule));
+}
+
+.diary-line {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  height: var(--rule);
+  padding-bottom: 3px;
+  overflow: hidden;
+  font-size: 14.5px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* The title and the place may take two ruled lines: written one rule high each, and set
+   down a little so the letters stand on the line rather than between lines. */
+.diary-title,
+.diary-place {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  height: auto;
+  max-height: calc(var(--rule) * 2);
+  padding: 0;
+  position: relative;
+  top: 8px;
+  line-height: var(--rule);
+  white-space: normal;
+}
+
+.diary-title {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.diary-hour {
+  flex: none;
+  font-family: var(--mono);
+  font-weight: 700;
+  color: var(--ink-blue);
+}
+
+.diary-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.diary-place {
   color: var(--ink-muted);
 }
 
+/* "ליומן" stands on the page's last lines, at their end. */
+.diary-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+  height: calc(var(--rule) * 2);
+  padding-bottom: 1px;
+}
+
+.diary .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 @media (max-width: 420px) {
-  .kind-card {
+  .kind-card:not([data-kind='invitation']) {
     flex-wrap: wrap;
+  }
+  .kind-card[data-kind='invitation'] {
+    gap: 12px;
+    padding-inline: 12px;
+  }
+  .tearoff {
+    width: 78px;
   }
   .kind-card .kind-action {
     margin-inline-start: auto;

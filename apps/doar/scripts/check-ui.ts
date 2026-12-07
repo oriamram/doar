@@ -377,8 +377,8 @@ try {
   const calendar = await desk.evaluate<string>(`document.querySelector('.kind-card a.kind-action')?.href ?? ''`)
   check(
     'an invitation is a card with its day, and leads to the calendar',
-    (await desk.text('.invite-day')) === String(meeting.getDate()) && (await desk.text('.kind-title')) === 'ישיבת צוות' && calendar.startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'),
-    `${await desk.text('.invite-day')} ${await desk.text('.kind-title')} ${calendar.slice(0, 60)}`,
+    (await desk.text('.tearoff-day')) === String(meeting.getDate()) && (await desk.text('.diary-title')) === 'ישיבת צוות' && calendar.startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'),
+    `${await desk.text('.tearoff-day')} ${await desk.text('.diary-title')} ${calendar.slice(0, 60)}`,
   )
   check('an invitation is marked in the list', (await desk.count('.thread-row[data-kind="invitation"] .kind-tag')) === 1)
   await shot(desk, 'pc-invitation')
@@ -393,11 +393,11 @@ try {
   const pad = (value: number) => String(value).padStart(2, '0')
   check(
     'a date written in a letter becomes a card for the calendar, with its hours and place',
-    (await desk.text('.kind-card[data-found] .invite-day')) === String(lecture.getDate()) &&
-      (await desk.text('.kind-card[data-found] .kind-main')).includes('19:30 עד 21:00') &&
-      (await desk.text('.kind-card[data-found] .kind-main')).includes('אולם הגדול של המתנ״ס, רחוב הדוגמה 12') &&
+    (await desk.text('.kind-card[data-found] .tearoff-day')) === String(lecture.getDate()) &&
+      (await desk.text('.kind-card[data-found] .diary')).includes('19:30התכנסות ותצפית בחצר') &&
+      (await desk.text('.kind-card[data-found] .diary-place')).includes('אולם הגדול של המתנ״ס, רחוב הדוגמה 12') &&
       lectureLink.includes(`${lecture.getFullYear()}${pad(lecture.getMonth() + 1)}${pad(lecture.getDate())}T`),
-    `${await desk.text('.kind-card[data-found] .kind-main')} | ${lectureLink.slice(0, 120)}`,
+    `${await desk.text('.kind-card[data-found] .diary')} | ${lectureLink.slice(0, 120)}`,
   )
   await shot(desk, 'pc-written-date')
 

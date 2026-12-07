@@ -330,6 +330,8 @@ export type Invite = {
   organizer: string
   /** The organizer called it off. */
   cancelled: boolean
+  /** The day's program as the letter writes it ("17:30 התכנסות", "18:00 הרצאה"), when it gives one. */
+  agenda?: { minutes: number; text: string }[]
 }
 
 /** The instant at which a clock in the zone `tz` shows this time. */
