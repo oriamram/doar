@@ -42,7 +42,7 @@ import {
   TrashIcon,
 } from './icons'
 import { InspectStrip, ReturnedStamp, Seal } from './Inspector'
-import { KindCard } from './Kinds'
+import { DateCards, KindCard } from './Kinds'
 import { NoteSlip } from './Note'
 import { DuplexCancel, GoldStar, LabelTape, SenderStamp } from './Postal'
 
@@ -428,6 +428,7 @@ export function ThreadView({ thread, onBack, onLabels, onHold, onRegister, onPer
       )}
 
       {subject && <KindCard message={subject} shape={shape} onNot={(kind, sender) => kind !== 'letter' && mailbox.notKind(kind, sender)} />}
+      {subject && <DateCards message={subject} shape={shape} />}
 
       {error && <p className="error">לא הצלחנו לפתוח את המכתב. {error}</p>}
       {!messages && !error && <p className="muted thread-wait">פותחים את המעטפה…</p>}

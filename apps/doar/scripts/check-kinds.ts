@@ -5,6 +5,7 @@
 
 import { hebrewDate, hebrewNumber } from '../src/lib/format.ts'
 import { footLink, wayOut } from '../src/lib/unsubscribe.ts'
+import { datesIn } from '../src/lib/dates.ts'
 import { calendarLink, findAmount, formatAmount, isFresh, orderOf, parcelLetters, parseInvite, shapeOf, shopWords, type Facts } from '../src/lib/kinds.ts'
 
 let failed = false
@@ -196,6 +197,34 @@ check('"להסרה" in plain text', footLink('', 'תודה!\nלהסרה: https:/
 check('"למען הסר ספק" is not a way out', footLink('<p>למען הסר ספק, החנות רשאית לבטל הזמנה. <a href="https://shop.example/terms">לחצו כאן</a></p>'), null)
 check('a whole block wrapped in a link is not the removal link', footLink(`<a href="https://shop.example/deal">${'מבצע גדול על כל המוצרים '.repeat(5)}הסרה</a>`), null)
 check('a service letter has no way out', wayOut('', '', '<p>הקוד שלך הוא 419716</p><a href="https://site.example/help">עזרה</a>', ''), undefined)
+
+// ---------- Dates written in a letter ----------
+
+const sent = new Date(2026, 11, 7, 10, 18)
+const event = (subject: string, text: string, now = sent) =>
+  datesIn(subject, text, sent, now).map((found) => ({
+    start: `${found.start.getDate()}.${found.start.getMonth() + 1}.${found.start.getFullYear()}${found.allDay ? '' : ` ${found.start.toTimeString().slice(0, 5)}`}`,
+    end: found.end ? found.end.toTimeString().slice(0, 5) : null,
+    place: found.location,
+    title: found.title,
+  }))
+check(
+  'a lecture: its day, its opening hour, its end and its hall',
+  event('מועדון החלל מזמין אתכם להרצאה', 'האירוע יתקיים ביום רביעי, יג בטבת, 23 בדצמבר 2026, באולם הגדול בקמפוס, דרך הדוגמה 1, רעננה\nאפשר להצטרף גם בזום\n17:30 התכנסות וכיבוד קל\n18:00 הרצאה\n19:00 סיום משוער'),
+  [{ start: '23.12.2026 17:30', end: '19:00', place: 'אולם הגדול בקמפוס, דרך הדוגמה 1, רעננה', title: 'מועדון החלל מזמין אתכם להרצאה' }],
+)
+check('a day in numbers with an hour range', event('אסיפת הורים', 'נפגשים ב־15.12 בין 18:00–19:30 בכיתה.'), [{ start: '15.12.2026 18:00', end: '19:30', place: '', title: 'אסיפת הורים' }])
+check('a day with no hour is all day', event('Fwd: חופשה', 'המשרד סגור ביום ראשון, 3 בינואר.'), [{ start: '3.1.2027', end: null, place: '', title: 'חופשה' }])
+check('an English date with pm', event('Webinar', 'Join us on December 15, 2026 at 7pm (Israel time).'), [{ start: '15.12.2026 19:00', end: null, place: '', title: 'Webinar' }])
+check('"tomorrow at 10:00"', event('תזכורת', 'מחכים לך מחר בשעה 10:00. כתובת: רחוב הדוגמה 5, תל אביב'), [{ start: '8.12.2026 10:00', end: null, place: 'רחוב הדוגמה 5, תל אביב', title: 'תזכורת' }])
+check('a date that passed is left out', event('סיכום', 'הפגישה התקיימה ב־2 בדצמבר 2026 בשעה 10:00.'), [])
+check('a price is not a date', event('חשבונית', 'סה״כ 12.50 ₪, מע״מ 2.10'), [])
+check('a version is not a date', event('עדכון', 'גרסה 3.12 זמינה עכשיו'), [])
+check('"today" with no hour is just a word', event('מבצע', 'רק היום! הנחה על הכול'), [])
+check('the letter\'s own date with no hour is left out', event('ניוזלטר', 'גיליון 7 בדצמבר 2026'), [])
+check('a day written twice is one event, with its hour', event('הרצאה ב־23 בדצמבר', 'ניפגש ב־23 בדצמבר בשעה 18:00'), [{ start: '23.12.2026 18:00', end: null, place: '', title: 'הרצאה ב־23 בדצמבר' }])
+check('"מועדון" holds no "until"', event('מועדון', '20 בדצמבר 2026\n20:00 מועדון הקולנוע\n22:00 סיום'), [{ start: '20.12.2026 20:00', end: '22:00', place: '', title: 'מועדון' }])
+check('a day with no year in January is next year\'s', event('כנס', 'הכנס ייערך ב־12 בינואר.'), [{ start: '12.1.2027', end: null, place: '', title: 'כנס' }])
 
 if (failed) {
   console.error('\nsome kinds were told apart wrongly')

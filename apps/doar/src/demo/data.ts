@@ -96,6 +96,7 @@ const shoes = { name: 'חנות הנעליים', email: 'news@naalayim.example' 
 const club = { name: 'מועדון הלקוחות', email: 'club@moadon.example' }
 const flights = { name: 'אתר הטיסות', email: 'deals@tisot.example' }
 const weekly = { name: 'השבועון הטכנולוגי', email: 'editor@shvuon-tech.example' }
+const matnas = { name: 'המתנ״ס השכונתי', email: 'events@matnas.example' }
 const friends = { name: 'רשת חברים', email: 'notify@reshet-haverim.example' }
 const gan = { name: 'קבוצת הורי הגן', email: 'gan-shoshana@groups.example' }
 const vaad = { name: 'ועד הבית', email: 'vaad@rehov-hagefen.example' }
@@ -347,6 +348,10 @@ function specs(): Spec[] {
   const meeting = new Date()
   meeting.setDate(meeting.getDate() + 3)
   meeting.setHours(10, 0, 0, 0)
+  // A lecture written in plain words, nine days from now: the letter's dates are found in its text.
+  const lecture = new Date()
+  lecture.setDate(lecture.getDate() + 9)
+  const lectureDay = `${lecture.toLocaleDateString('he-IL', { weekday: 'long' })}, ${lecture.getDate()} ב${lecture.toLocaleDateString('he-IL', { month: 'long' })} ${lecture.getFullYear()}`
 
   const trip1 = rtl('היי, חשבתי על סוף השבוע של ה־21. ניסע לצפון? יש צימר פנוי בראש פינה.')
   const trip2 = rtl('נשמע מעולה. אני יכולה לצאת ביום חמישי אחרי העבודה. כמה זה עולה ללילה?')
@@ -548,6 +553,23 @@ function specs(): Spec[] {
       html: rtl('מזל טוב! נבחרת לזכות ב־50,000 ₪.', 'לקבלת הפרס יש למסור פרטי חשבון בנק.'),
       labels: ['SPAM', 'UNREAD'],
       auth: 'fail',
+    },
+    {
+      thread: 't-lecture',
+      from: matnas,
+      subject: 'הרצאה פתוחה: מה רואים בטלסקופ בחורף',
+      ago: 2550,
+      html: rtl(
+        '<h2>הרצאה פתוחה לכל המשפחה</h2>',
+        `ההרצאה תתקיים ב${lectureDay}, באולם הגדול של המתנ״ס, רחוב הדוגמה 12`,
+        '',
+        '19:30 התכנסות ותצפית בחצר',
+        '20:00 הרצאה',
+        '21:00 סיום',
+        '',
+        'הכניסה חופשית, מספר המקומות מוגבל.',
+      ),
+      labels: ['INBOX'],
     },
     {
       thread: 't-weekly',

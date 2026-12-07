@@ -3,7 +3,8 @@ import { formatCode } from '../../../../supabase/functions/postman/codes.ts'
 import { shortName } from '../lib/addresses'
 import { copyText } from '../lib/clipboard'
 import { formatAgo } from '../lib/format'
-import { getAttachmentBytes } from '../lib/gmail'
+import { datesIn } from '../lib/dates'
+import { getAttachmentBytes, letterText } from '../lib/gmail'
 import { calendarLink, formatAmount, isFresh, KIND_NAMES, parseInvite, STATUS_TEXT, type Invite, type Kind, type Shape } from '../lib/kinds'
 import { mailbox } from '../lib/mailbox'
 import { toast } from '../lib/toast'
@@ -206,6 +207,26 @@ function InviteCard({ invite }: { invite: Invite }) {
           ליומן
         </a>
       )}
+    </>
+  )
+}
+
+/**
+ * The days a letter names ("23 בדצמבר 2026 ... 17:30"), each on the same calendar card as
+ * an invitation, with "ליומן". Not for a code, a receipt or a real invitation, whose own
+ * card already says what matters.
+ */
+export function DateCards({ message, shape }: { message: Message; shape: Shape }) {
+  const wanted = shape.kind !== 'invitation' && shape.kind !== 'code' && shape.kind !== 'receipt'
+  const events = useMemo(() => (wanted ? datesIn(message.subject, letterText(message), new Date(message.date)) : []), [message, wanted])
+  if (events.length === 0) return null
+  return (
+    <>
+      {events.map((event) => (
+        <div key={event.start.toISOString()} className="kind-card" data-kind="invitation" data-found="">
+          <InviteCard invite={event} />
+        </div>
+      ))}
     </>
   )
 }

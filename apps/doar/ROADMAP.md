@@ -415,6 +415,16 @@ Sums are now read in any common currency (signs, words, codes in capitals), with
 and cents written either way, and a receipt's total is read from what the reader sees
 (`letterText`), on the receipt's card and for every row of the spike.
 
+**A date written in a letter goes to the calendar (7 December 2026).** The owner asked to
+add dates written in letters to the calendar with one tap (a university lecture: "ביום רביעי,
+23 בדצמבר 2026, באולם ... 17:30 התכנסות ... 19:00 סיום משוער"). `lib/dates.ts` finds a day
+with its month (in words, Hebrew or English, or in numbers when a year, a day word or an
+hour stands by it), "מחר / היום" with an hour, the opening hour near it, an end ("19:00
+סיום", "18:00–19:30") and a labelled or "באולם / ברחוב ..." place. Each future date becomes
+the invitation's card above the letter, with "ליומן" (Google Calendar, filled in). Not on
+codes, receipts and real invitations; a past date, a price, a version number, and the
+letter's own date with no hour are left out.
+
 **Leaving a list without refusing the sender (2 December 2026).** The owner asked for an
 unsubscribe button that really works. "החזר לשולח" did two things at once (leave the list
 and send all the sender's mail to the bin), which is wrong for a shop whose receipts you

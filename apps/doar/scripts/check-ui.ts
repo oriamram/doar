@@ -383,6 +383,24 @@ try {
   check('an invitation is marked in the list', (await desk.count('.thread-row[data-kind="invitation"] .kind-tag')) === 1)
   await shot(desk, 'pc-invitation')
 
+  // A date written in a letter's words gets the same card, with its hours and its place.
+  await toInbox()
+  await desk.clickText('הרצאה פתוחה: מה רואים בטלסקופ בחורף', '.thread-row .subject')
+  await desk.waitFor('.kind-card[data-found]')
+  const lecture = new Date()
+  lecture.setDate(lecture.getDate() + 9)
+  const lectureLink = decodeURIComponent(await desk.evaluate<string>(`document.querySelector('.kind-card[data-found] a.kind-action')?.href ?? ''`))
+  const pad = (value: number) => String(value).padStart(2, '0')
+  check(
+    'a date written in a letter becomes a card for the calendar, with its hours and place',
+    (await desk.text('.kind-card[data-found] .invite-day')) === String(lecture.getDate()) &&
+      (await desk.text('.kind-card[data-found] .kind-main')).includes('19:30 עד 21:00') &&
+      (await desk.text('.kind-card[data-found] .kind-main')).includes('אולם הגדול של המתנ״ס, רחוב הדוגמה 12') &&
+      lectureLink.includes(`${lecture.getFullYear()}${pad(lecture.getMonth() + 1)}${pad(lecture.getDate())}T`),
+    `${await desk.text('.kind-card[data-found] .kind-main')} | ${lectureLink.slice(0, 120)}`,
+  )
+  await shot(desk, 'pc-written-date')
+
   // The inspector: a verified sender, and a letter that pretends to be the bank.
   await desk.clickText('אישור פגישה ביום שלישי', '.thread-row .subject')
   await desk.waitFor('.seal-line')
