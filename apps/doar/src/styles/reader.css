@@ -911,18 +911,20 @@
   line-height: 1.2;
 }
 
-/* A day on the calendar: a page torn off a desk calendar, beside a ruled diary page. */
+/* A day on the calendar: two things lying apart on the desk, a page torn off a desk
+   calendar and a ruled diary page beside it. The card itself is only where they lie. */
 .kind-card[data-kind='invitation'] {
-  --paper: var(--sheet-letter);
   --rule: 30px;
   align-items: flex-start;
-  gap: 16px;
-  padding: 16px 16px 32px;
+  gap: 18px;
+  padding: 0 4px 30px;
+  background: none;
+  box-shadow: none;
 }
 
 /* A date found in a letter's words has no "this is not…" at its foot. */
 .kind-card[data-found] {
-  padding-bottom: 18px;
+  padding-bottom: 6px;
 }
 
 .diary-hour[data-words] {
@@ -1003,24 +1005,39 @@
 /* The diary page: ruled every --rule pixels, with a red margin; each line of writing
    is exactly one rule high and sits on its line. */
 .diary {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding-inline-start: 12px;
-  border-inline-start: 2px solid rgba(166, 58, 38, 0.35);
+  padding: 0 16px 8px;
+  padding-inline-start: 26px;
+  border-radius: 2px;
+  background-color: var(--sheet-letter);
   background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--ink-rule) calc(var(--rule) - 1px) var(--rule));
+  box-shadow: var(--edge-fresh), var(--shadow-rest);
+}
+
+/* The diary's red margin. */
+.diary::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 14px;
+  width: 2px;
+  background: rgba(166, 58, 38, 0.35);
 }
 
 .diary-line {
+  position: relative;
+  top: 9px;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: 10px;
   height: var(--rule);
-  padding-bottom: 3px;
   overflow: hidden;
   font-size: 14.5px;
-  line-height: 1;
+  line-height: var(--rule);
   white-space: nowrap;
 }
 
@@ -1034,9 +1051,6 @@
   height: auto;
   max-height: calc(var(--rule) * 2);
   padding: 0;
-  position: relative;
-  top: 8px;
-  line-height: var(--rule);
   white-space: normal;
 }
 
@@ -1068,7 +1082,84 @@
   justify-content: flex-end;
   align-items: flex-end;
   height: calc(var(--rule) * 2);
-  padding-bottom: 1px;
+  padding-bottom: 4px;
+}
+
+/* "ליומן": a little calendar sheet, a red band and two rings at its head, slightly askew.
+   Pressed, it goes down onto the page. */
+.cal-btn {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 100px;
+  min-height: 44px;
+  margin-inline-start: 4px;
+  border-radius: 2px;
+  background: var(--stamp-paper);
+  color: var(--ink-blue);
+  text-decoration: none;
+  box-shadow:
+    0 0 0 1px var(--ink-rule),
+    0 2px 0 rgba(60, 40, 10, 0.16),
+    0 4px 6px rgba(60, 40, 10, 0.14);
+  rotate: -2deg;
+  transition:
+    rotate 0.15s var(--ease-out),
+    translate 0.1s,
+    box-shadow 0.1s;
+}
+
+.cal-btn::before {
+  content: '';
+  height: 9px;
+  border-radius: 2px 2px 0 0;
+  background: var(--ink-red);
+}
+
+/* Its two rings. */
+.cal-btn::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  inset-inline: 22px;
+  height: 11px;
+  background:
+    radial-gradient(closest-side, transparent 52%, #8a7a5c 56% 88%, transparent 92%) left / 9px 11px no-repeat,
+    radial-gradient(closest-side, transparent 52%, #8a7a5c 56% 88%, transparent 92%) right / 9px 11px no-repeat;
+}
+
+.cal-btn-face {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 5px 14px 7px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.cal-btn-face svg {
+  width: 17px;
+  height: 17px;
+}
+
+.cal-btn:active {
+  translate: 0 2px;
+  box-shadow:
+    0 0 0 1px var(--ink-rule),
+    0 1px 1px rgba(60, 40, 10, 0.2);
+}
+
+@media (hover: hover) {
+  .cal-btn:hover {
+    rotate: 0deg;
+  }
+}
+
+.cal-btn:focus-visible {
+  outline: 2px solid var(--ink-blue);
+  outline-offset: 3px;
 }
 
 .diary .sr-only {

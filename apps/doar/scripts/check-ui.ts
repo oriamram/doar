@@ -374,7 +374,7 @@ try {
   await desk.waitFor('.kind-card[data-kind="invitation"]')
   const meeting = new Date()
   meeting.setDate(meeting.getDate() + 3)
-  const calendar = await desk.evaluate<string>(`document.querySelector('.kind-card a.kind-action')?.href ?? ''`)
+  const calendar = await desk.evaluate<string>(`document.querySelector('.kind-card a.cal-btn')?.href ?? ''`)
   check(
     'an invitation is a card with its day, and leads to the calendar',
     (await desk.text('.tearoff-day')) === String(meeting.getDate()) && (await desk.text('.diary-title')) === 'ישיבת צוות' && calendar.startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'),
@@ -389,7 +389,7 @@ try {
   await desk.waitFor('.kind-card[data-found]')
   const lecture = new Date()
   lecture.setDate(lecture.getDate() + 9)
-  const lectureLink = decodeURIComponent(await desk.evaluate<string>(`document.querySelector('.kind-card[data-found] a.kind-action')?.href ?? ''`))
+  const lectureLink = decodeURIComponent(await desk.evaluate<string>(`document.querySelector('.kind-card[data-found] a.cal-btn')?.href ?? ''`))
   const pad = (value: number) => String(value).padStart(2, '0')
   check(
     'a date written in a letter becomes a card for the calendar, with its hours and place',

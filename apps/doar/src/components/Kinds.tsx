@@ -234,9 +234,12 @@ function InviteCard({ invite }: { invite: Invite }) {
         )}
         {!invite.cancelled && (
           <span className="diary-foot">
-            <a className="kind-action" href={calendarLink(invite)} target="_blank" rel="noopener noreferrer">
-              <CalendarIcon />
-              ליומן
+            {/* "ליומן": a small calendar sheet of its own, ringed at its head. */}
+            <a className="cal-btn" href={calendarLink(invite)} target="_blank" rel="noopener noreferrer">
+              <span className="cal-btn-face">
+                <CalendarIcon />
+                ליומן
+              </span>
             </a>
           </span>
         )}
