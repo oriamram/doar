@@ -218,6 +218,16 @@ check(
   datesIn('הרצאה', '23 בדצמבר 2026, באולם הגדול\n17:30 התכנסות וכיבוד קל\n18:00 הרצאה: גלים מהחלל\n19:00 סיום משוער', sent, sent)[0]?.agenda,
   [{ minutes: 17 * 60 + 30, text: 'התכנסות וכיבוד קל' }, { minutes: 18 * 60, text: 'הרצאה: גלים מהחלל' }, { minutes: 19 * 60, text: 'סיום משוער' }],
 )
+check(
+  'an address that runs on to the next line',
+  event('הרצאה', 'ביום רביעי, 23 בדצמבר 2026, באולם הגדול\nקמפוס הדוגמה, דרך הדוגמה 1, רעננה\nאפשר להצטרף גם בזום\n17:30 התכנסות')[0]?.place,
+  'אולם הגדול, קמפוס הדוגמה, דרך הדוגמה 1, רעננה',
+)
+check(
+  'the calendar\'s description holds the program and where it came from',
+  new URL(calendarLink({ title: 'הרצאה', start: new Date(2026, 11, 23, 17, 30), end: null, allDay: false, location: '', organizer: '', cancelled: false, agenda: [{ minutes: 1050, text: 'התכנסות' }, { minutes: 1080, text: 'הרצאה' }], details: 'מתוך מכתב מהמתנ״ס' })).searchParams.get('details'),
+  '17:30 התכנסות\n18:00 הרצאה\n\nמתוך מכתב מהמתנ״ס',
+)
 check('one hour is no program', datesIn('אסיפה', 'ב־15.12 בשעה 18:00', sent, sent)[0]?.agenda, undefined)
 check('a day in numbers with an hour range', event('אסיפת הורים', 'נפגשים ב־15.12 בין 18:00–19:30 בכיתה.'), [{ start: '15.12.2026 18:00', end: '19:30', place: '', title: 'אסיפת הורים' }])
 check('a day with no hour is all day', event('Fwd: חופשה', 'המשרד סגור ביום ראשון, 3 בינואר.'), [{ start: '3.1.2027', end: null, place: '', title: 'חופשה' }])

@@ -1010,7 +1010,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  padding: 0 16px 8px;
+  padding: 0 16px 6px;
   padding-inline-start: 26px;
   border-radius: 2px;
   background-color: var(--sheet-letter);
@@ -1076,13 +1076,16 @@
   color: var(--ink-muted);
 }
 
-/* "ליומן" stands on the page's last lines, at their end. */
+/* "ליומן" stands on the page's last line, at its far end: no empty lines are added for it,
+   and that last line leaves it room. */
 .diary-foot {
-  display: flex;
-  justify-content: flex-end;
-  align-items: flex-end;
-  height: calc(var(--rule) * 2);
-  padding-bottom: 4px;
+  position: absolute;
+  inset-block-end: 3px;
+  inset-inline-end: 12px;
+}
+
+.diary > :nth-last-child(2) {
+  padding-inline-end: 118px;
 }
 
 /* "ליומן": a little calendar sheet, a red band and two rings at its head, slightly askew.
@@ -1091,9 +1094,8 @@
   position: relative;
   display: inline-flex;
   flex-direction: column;
-  min-width: 100px;
-  min-height: 44px;
-  margin-inline-start: 4px;
+  min-width: 96px;
+  min-height: 36px;
   border-radius: 2px;
   background: var(--stamp-paper);
   color: var(--ink-blue);
@@ -1111,7 +1113,7 @@
 
 .cal-btn::before {
   content: '';
-  height: 9px;
+  height: 7px;
   border-radius: 2px 2px 0 0;
   background: var(--ink-red);
 }
@@ -1120,9 +1122,9 @@
 .cal-btn::after {
   content: '';
   position: absolute;
-  top: -6px;
-  inset-inline: 22px;
-  height: 11px;
+  top: -5px;
+  inset-inline: 20px;
+  height: 10px;
   background:
     radial-gradient(closest-side, transparent 52%, #8a7a5c 56% 88%, transparent 92%) left / 9px 11px no-repeat,
     radial-gradient(closest-side, transparent 52%, #8a7a5c 56% 88%, transparent 92%) right / 9px 11px no-repeat;
@@ -1134,7 +1136,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 5px 14px 7px;
+  padding: 3px 14px 5px;
   font-size: 15px;
   font-weight: 800;
 }

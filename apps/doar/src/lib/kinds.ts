@@ -332,6 +332,8 @@ export type Invite = {
   cancelled: boolean
   /** The day's program as the letter writes it ("17:30 התכנסות", "18:00 הרצאה"), when it gives one. */
   agenda?: { minutes: number; text: string }[]
+  /** More to write in the calendar's description (where the event came from). */
+  details?: string
 }
 
 /** The instant at which a clock in the zone `tz` shows this time. */
@@ -406,5 +408,10 @@ export function calendarLink(invite: Invite): string {
   const dates = invite.allDay ? `${day(invite.start)}/${day(end)}` : `${instant(invite.start)}/${instant(end)}`
   const params = new URLSearchParams({ action: 'TEMPLATE', text: invite.title || 'אירוע', dates })
   if (invite.location) params.set('location', invite.location)
+  // The description: the program hour by hour, then where the event came from.
+  const clock = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`
+  const lines = (invite.agenda ?? []).map((row) => `${clock(row.minutes)} ${row.text}`)
+  if (invite.details) lines.push(...(lines.length ? [''] : []), invite.details)
+  if (lines.length) params.set('details', lines.join('\n'))
   return `https://calendar.google.com/calendar/render?${params}`
 }

@@ -33,6 +33,24 @@ const ENDING = /(?<![\p{L}])(?:סיום|עד|נעילה|ending|ends|until|end)(?
 /** Where it is: a labelled place, or "באולם / בקמפוס / במרכז ...". */
 const PLACE = /(?:(?:מיקום|מקום|כתובת|location|venue|where)\s*:\s*|(?<![\p{L}])ב(?=(?:אולם|קמפוס|מרכז|בית|מתחם|רחוב|רח׳|רח'|דרך|כיכר|מלון|מוזיאון|ספריית|היכל)\s))([^\n.!?]{3,90})/iu
 
+/**
+ * The place written after a day. An address often runs on over a line or two ("באולם קנבר" /
+ * "קמפוס האוניברסיטה, דרך האוניברסיטה 1, רעננה"): a short next line with a comma or a number
+ * in it, and no hour, is still the address.
+ */
+function placeAfter(text: string): string {
+  const hit = PLACE.exec(text)
+  if (!hit) return ''
+  let place = hit[1]!.trim()
+  const rest = text.slice(hit.index + hit[0].length).split('\n')
+  for (const line of rest.slice(1, 3)) {
+    const next = line.trim()
+    if (!next || next.length > 70 || /[.!?]/.test(next) || hoursIn(next).length || !/[,\d]/.test(next)) break
+    place = `${place.replace(/[,;]\s*$/, '')}, ${next}`
+  }
+  return place.replace(/[,;]\s*$/, '')
+}
+
 type Found = { at: number; end: number; day: Date; written: boolean }
 
 const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -161,7 +179,7 @@ export function datesIn(subject: string, text: string, received: Date, now = new
           }))
         : undefined
 
-    const place = PLACE.exec(body.slice(found.end, found.end + 220))?.[1]?.trim().replace(/[,;]\s*$/, '') ?? ''
+    const place = placeAfter(body.slice(found.end, found.end + 320))
     events.push({ title: titleOf(subject), start, end, allDay: !opening, location: place, organizer: '', cancelled: false, ...(agenda && agenda.every((row) => row.text) ? { agenda } : {}) })
   })
   // A day written once with its hour and once without is one event, the one with the hour.

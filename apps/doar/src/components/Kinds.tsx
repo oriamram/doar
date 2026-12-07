@@ -255,7 +255,13 @@ function InviteCard({ invite }: { invite: Invite }) {
  */
 export function DateCards({ message, shape }: { message: Message; shape: Shape }) {
   const wanted = shape.kind !== 'invitation' && shape.kind !== 'code' && shape.kind !== 'receipt'
-  const events = useMemo(() => (wanted ? datesIn(message.subject, letterText(message), new Date(message.date)) : []), [message, wanted])
+  const events = useMemo(
+    () =>
+      wanted
+        ? datesIn(message.subject, letterText(message), new Date(message.date)).map((event) => ({ ...event, details: `מתוך מכתב מ־${shortName(message.from)}: ${message.subject}` }))
+        : [],
+    [message, wanted],
+  )
   if (events.length === 0) return null
   return (
     <>
