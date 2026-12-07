@@ -649,9 +649,9 @@
   white-space: nowrap;
 }
 
-/* An invitation: the day torn off a calendar (the app's own card, smaller). */
+/* An invitation: the date stamp (the app's own, smaller). */
 .a-invite {
-  scale: 0.62;
+  scale: 0.8;
 }
 
 /* A bundle: three envelopes tied with twine. */

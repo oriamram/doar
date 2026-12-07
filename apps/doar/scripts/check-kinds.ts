@@ -211,7 +211,7 @@ const event = (subject: string, text: string, now = sent) =>
 check(
   'a lecture: its day, its opening hour, its end and its hall',
   event('מועדון החלל מזמין אתכם להרצאה', 'האירוע יתקיים ביום רביעי, יג בטבת, 23 בדצמבר 2026, באולם הגדול בקמפוס, דרך הדוגמה 1, רעננה\nאפשר להצטרף גם בזום\n17:30 התכנסות וכיבוד קל\n18:00 הרצאה\n19:00 סיום משוער'),
-  [{ start: '23.12.2026 17:30', end: '19:00', place: 'אולם הגדול בקמפוס, דרך הדוגמה 1, רעננה', title: 'מועדון החלל מזמין אתכם להרצאה' }],
+  [{ start: '23.12.2026 17:30', end: '19:00', place: 'האולם הגדול בקמפוס, דרך הדוגמה 1, רעננה', title: 'מועדון החלל מזמין אתכם להרצאה' }],
 )
 check(
   "the lecture's program, hour by hour",
@@ -221,7 +221,7 @@ check(
 check(
   'an address that runs on to the next line',
   event('הרצאה', 'ביום רביעי, 23 בדצמבר 2026, באולם הגדול\nקמפוס הדוגמה, דרך הדוגמה 1, רעננה\nאפשר להצטרף גם בזום\n17:30 התכנסות')[0]?.place,
-  'אולם הגדול, קמפוס הדוגמה, דרך הדוגמה 1, רעננה',
+  'האולם הגדול, קמפוס הדוגמה, דרך הדוגמה 1, רעננה',
 )
 check(
   'the calendar\'s description holds the program and where it came from',

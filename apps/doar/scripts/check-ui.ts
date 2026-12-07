@@ -374,11 +374,13 @@ try {
   await desk.waitFor('.kind-card[data-kind="invitation"]')
   const meeting = new Date()
   meeting.setDate(meeting.getDate() + 3)
-  const calendar = await desk.evaluate<string>(`document.querySelector('.kind-card a.cal-btn')?.href ?? ''`)
+  const pad = (value: number) => String(value).padStart(2, '0')
+  const stamped = (day: Date) => `${pad(day.getDate())}.${pad(day.getMonth() + 1)}.${pad(day.getFullYear() % 100)}`
+  const calendar = await desk.evaluate<string>(`document.querySelector('.kind-card a.cal-link')?.href ?? ''`)
   check(
-    'an invitation is a card with its day, and leads to the calendar',
-    (await desk.text('.tearoff-day')) === String(meeting.getDate()) && (await desk.text('.diary-title')) === 'ישיבת צוות' && calendar.startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'),
-    `${await desk.text('.tearoff-day')} ${await desk.text('.diary-title')} ${calendar.slice(0, 60)}`,
+    'an invitation is a date stamp with its day and place, and leads to the calendar',
+    (await desk.text('.kind-card .dater-date')) === stamped(meeting) && (await desk.text('.kind-card .dater-place')) === 'חדר ישיבות 2' && calendar.startsWith('https://calendar.google.com/calendar/render?action=TEMPLATE'),
+    `${await desk.text('.kind-card .dater-date')} ${await desk.text('.kind-card .dater-place')} ${calendar.slice(0, 60)}`,
   )
   check('an invitation is marked in the list', (await desk.count('.thread-row[data-kind="invitation"] .kind-tag')) === 1)
   await shot(desk, 'pc-invitation')
@@ -389,15 +391,16 @@ try {
   await desk.waitFor('.kind-card[data-found]')
   const lecture = new Date()
   lecture.setDate(lecture.getDate() + 9)
-  const lectureLink = decodeURIComponent(await desk.evaluate<string>(`document.querySelector('.kind-card[data-found] a.cal-btn')?.href ?? ''`))
-  const pad = (value: number) => String(value).padStart(2, '0')
+  const lectureLink = decodeURIComponent((await desk.evaluate<string>(`document.querySelector('.kind-card[data-found] a.cal-link')?.href ?? ''`)).replace(/\+/g, ' '))
   check(
-    'a date written in a letter becomes a card for the calendar, with its hours and place',
-    (await desk.text('.kind-card[data-found] .tearoff-day')) === String(lecture.getDate()) &&
-      (await desk.text('.kind-card[data-found] .diary')).includes('19:30התכנסות ותצפית בחצר') &&
-      (await desk.text('.kind-card[data-found] .diary-place')).includes('אולם הגדול של המתנ״ס, רחוב הדוגמה 12') &&
+    'a date written in a letter becomes a date stamp, with its hour and place, and its program goes to the calendar',
+    (await desk.text('.kind-card[data-found] .dater-date')) === stamped(lecture) &&
+      (await desk.text('.kind-card[data-found] .dater')).includes('19:30') &&
+      (await desk.text('.kind-card[data-found] .dater-place')).includes('אולם הגדול של המתנ״ס') &&
+      (await desk.text('.kind-card[data-found] .dater-address')).includes('רחוב הדוגמה 12') &&
+      lectureLink.includes('19:30 התכנסות ותצפית בחצר') &&
       lectureLink.includes(`${lecture.getFullYear()}${pad(lecture.getMonth() + 1)}${pad(lecture.getDate())}T`),
-    `${await desk.text('.kind-card[data-found] .diary')} | ${lectureLink.slice(0, 120)}`,
+    `${await desk.text('.kind-card[data-found]')} | ${lectureLink.slice(0, 160)}`,
   )
   await shot(desk, 'pc-written-date')
 

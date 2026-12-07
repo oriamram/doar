@@ -911,265 +911,101 @@
   line-height: 1.2;
 }
 
-/* A day on the calendar: two things lying apart on the desk, a page torn off a desk
-   calendar and a ruled diary page beside it. The card itself is only where they lie. */
+/* A day on the calendar: a post office's rubber date stamp pressed on a slip of paper,
+   in blue ink, a little askew; beside it where, and "ליומן". */
 .kind-card[data-kind='invitation'] {
-  --rule: 30px;
-  align-items: flex-start;
   gap: 18px;
-  padding: 0 4px 30px;
-  background: none;
-  box-shadow: none;
+  padding-block: 16px 34px;
 }
 
 /* A date found in a letter's words has no "this is not…" at its foot. */
 .kind-card[data-found] {
-  padding-bottom: 6px;
+  padding-bottom: 16px;
 }
 
-.diary-hour[data-words] {
-  font-family: inherit;
-}
-
-/* The torn-off page: two rings at its head, the month in red, the day large. */
-.tearoff {
-  position: relative;
+/* The stamp: a double frame, the weekday, the date in the dater's figures, the hour. The ink
+   takes unevenly, a little lighter here and there, as a real stamp does. */
+.dater {
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 92px;
-  margin-top: 8px;
-  padding-bottom: 9px;
-  background: var(--stamp-paper);
-  box-shadow:
-    0 0 0 1px var(--ink-rule),
-    0 2px 3px rgba(60, 40, 10, 0.18);
-  rotate: 1.5deg;
-  /* The foot is torn along the perforation. */
-  mask:
-    linear-gradient(#000 0 0) top / 100% calc(100% - 4px) no-repeat,
-    radial-gradient(circle 3px at 50% 100%, transparent 96%, #000) bottom / 8px 8px repeat-x;
+  min-width: 112px;
+  padding: 4px 12px 5px;
+  border: 2px solid currentColor;
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+  color: var(--ink-blue);
+  line-height: 1.2;
+  text-align: center;
+  rotate: -3deg;
+  opacity: 0.88;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.6 2.15'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  margin: 3px;
 }
 
-.tearoff-rings {
-  position: absolute;
-  inset: -9px 18px auto;
-  display: flex;
-  justify-content: space-between;
-  height: 16px;
-}
-
-.tearoff-rings::before,
-.tearoff-rings::after {
-  content: '';
-  width: 8px;
-  height: 16px;
-  border: 2px solid #8a7a5c;
-  border-radius: 5px;
-  background: transparent;
-}
-
-.tearoff-month {
-  align-self: stretch;
-  padding: 9px 2px 3px;
-  background: var(--ink-red);
-  color: var(--cream);
+.dater-line {
   font-size: 12.5px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.tearoff-day {
-  font-family: var(--mono);
-  font-size: 2.6rem;
   font-weight: 700;
-  line-height: 1.15;
-}
-
-.tearoff-weekday {
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.tearoff-hebrew {
-  align-self: stretch;
-  margin: 5px 8px 0;
-  padding-top: 4px;
-  border-top: 1px dashed var(--ink-rule);
-  font-size: 12px;
-  color: var(--ink-muted);
-  text-align: center;
-}
-
-/* The diary page: ruled every --rule pixels, with a red margin; each line of writing
-   is exactly one rule high and sits on its line. */
-.diary {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 0 16px 6px;
-  padding-inline-start: 26px;
-  border-radius: 2px;
-  background-color: var(--sheet-letter);
-  background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--rule) - 1px), var(--ink-rule) calc(var(--rule) - 1px) var(--rule));
-  box-shadow: var(--edge-fresh), var(--shadow-rest);
-}
-
-/* The diary's red margin. */
-.diary::before {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 14px;
-  width: 2px;
-  background: rgba(166, 58, 38, 0.35);
-}
-
-.diary-line {
-  position: relative;
-  top: 9px;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  height: var(--rule);
-  overflow: hidden;
-  font-size: 14.5px;
-  line-height: var(--rule);
   white-space: nowrap;
 }
 
-/* The title and the place may take two ruled lines: written one rule high each, and set
-   down a little so the letters stand on the line rather than between lines. */
-.diary-title,
-.diary-place {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  height: auto;
-  max-height: calc(var(--rule) * 2);
-  padding: 0;
-  white-space: normal;
-}
-
-.diary-title {
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.diary-hour {
-  flex: none;
+.dater-date {
   font-family: var(--mono);
+  font-size: 1.45rem;
   font-weight: 700;
-  color: var(--ink-blue);
+  letter-spacing: 1px;
+  line-height: 1.2;
 }
 
-.diary-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* A cancelled meeting is stamped in red. */
+.dater[data-cancelled] {
+  color: var(--ink-red);
 }
 
-.diary-place {
-  color: var(--ink-muted);
-}
-
-/* "ליומן" stands on the page's last line, at its far end: no empty lines are added for it,
-   and that last line leaves it room. */
-.diary-foot {
-  position: absolute;
-  inset-block-end: 3px;
-  inset-inline-end: 12px;
-}
-
-.diary > :nth-last-child(2) {
-  padding-inline-end: 118px;
-}
-
-/* "ליומן": a little calendar sheet, a red band and two rings at its head, slightly askew.
-   Pressed, it goes down onto the page. */
-.cal-btn {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  min-width: 96px;
-  min-height: 36px;
-  border-radius: 2px;
-  background: var(--stamp-paper);
-  color: var(--ink-blue);
-  text-decoration: none;
-  box-shadow:
-    0 0 0 1px var(--ink-rule),
-    0 2px 0 rgba(60, 40, 10, 0.16),
-    0 4px 6px rgba(60, 40, 10, 0.14);
-  rotate: -2deg;
-  transition:
-    rotate 0.15s var(--ease-out),
-    translate 0.1s,
-    box-shadow 0.1s;
-}
-
-.cal-btn::before {
-  content: '';
-  height: 7px;
-  border-radius: 2px 2px 0 0;
-  background: var(--ink-red);
-}
-
-/* Its two rings. */
-.cal-btn::after {
-  content: '';
-  position: absolute;
-  top: -5px;
-  inset-inline: 20px;
-  height: 10px;
-  background:
-    radial-gradient(closest-side, transparent 52%, #8a7a5c 56% 88%, transparent 92%) left / 9px 11px no-repeat,
-    radial-gradient(closest-side, transparent 52%, #8a7a5c 56% 88%, transparent 92%) right / 9px 11px no-repeat;
-}
-
-.cal-btn-face {
+.dater-where {
   flex: 1;
+  min-width: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 3px 14px 5px;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.4;
+}
+
+.dater-place {
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dater-address {
+  font-size: 13.5px;
+  color: var(--ink-muted);
+  overflow-wrap: anywhere;
+}
+
+/* "ליומן": written in red ink and underlined, like a note in the margin. */
+.cal-link {
+  flex: none;
+  align-self: center;
+  padding: 10px 4px;
+  color: var(--ink-red);
   font-size: 15px;
   font-weight: 800;
-}
-
-.cal-btn-face svg {
-  width: 17px;
-  height: 17px;
-}
-
-.cal-btn:active {
-  translate: 0 2px;
-  box-shadow:
-    0 0 0 1px var(--ink-rule),
-    0 1px 1px rgba(60, 40, 10, 0.2);
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
 }
 
 @media (hover: hover) {
-  .cal-btn:hover {
-    rotate: 0deg;
+  .cal-link:hover {
+    text-decoration-thickness: 2.5px;
   }
 }
 
-.cal-btn:focus-visible {
+.cal-link:focus-visible {
   outline: 2px solid var(--ink-blue);
-  outline-offset: 3px;
-}
-
-.diary .sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  outline-offset: 2px;
 }
 
 @media (max-width: 420px) {
@@ -1178,10 +1014,13 @@
   }
   .kind-card[data-kind='invitation'] {
     gap: 12px;
-    padding-inline: 12px;
   }
-  .tearoff {
-    width: 78px;
+  .dater {
+    min-width: 96px;
+    padding-inline: 8px;
+  }
+  .dater-date {
+    font-size: 1.25rem;
   }
   .kind-card .kind-action {
     margin-inline-start: auto;

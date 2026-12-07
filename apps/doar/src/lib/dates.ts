@@ -42,6 +42,8 @@ function placeAfter(text: string): string {
   const hit = PLACE.exec(text)
   if (!hit) return ''
   let place = hit[1]!.trim()
+  // "באולם הגדול" is "ב" + "האולם הגדול": the "ה" hides in the "ב", and the word after it says so.
+  if (!hit[0].includes(':') && /^\S+\s+ה/.test(place)) place = `ה${place}`
   const rest = text.slice(hit.index + hit[0].length).split('\n')
   for (const line of rest.slice(1, 3)) {
     const next = line.trim()
