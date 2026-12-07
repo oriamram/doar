@@ -223,7 +223,14 @@ function InviteCard({ invite }: { invite: Invite }) {
       </span>
       {!invite.cancelled && (
         <a className="cal-link" href={calendarLink(invite)} target="_blank" rel="noopener noreferrer" aria-label={`ליומן: ${said}`}>
-          ליומן
+          <span className="stamp" aria-hidden="true">
+            <span className="stamp-paper">
+              <span className="stamp-face">
+                <CalendarIcon />
+              </span>
+            </span>
+          </span>
+          <span className="cal-word">ליומן</span>
         </a>
       )}
     </>

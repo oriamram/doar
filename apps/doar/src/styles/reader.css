@@ -984,41 +984,50 @@
   overflow-wrap: anywhere;
 }
 
-/* "ליומן": written in red ink and underlined, like a note in the margin. */
-/* "ליומן": a real button, filled with the red of the post, raised a little off the paper. */
+/* "ליומן": the same as sending a letter: a red stamp, here with a calendar sheet on it,
+   a little askew, and the word beside it. It straightens when the pointer is over it. */
 .cal-link {
   flex: none;
   align-self: center;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 0 18px;
-  border-radius: 4px;
-  background: var(--ink-red);
-  color: #fffdf6;
-  font-size: 15px;
-  font-weight: 800;
+  padding-inline: 2px;
+  color: var(--ink-red);
   text-decoration: none;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.18),
-    0 1px 0 rgba(0, 0, 0, 0.25),
-    0 2px 5px rgba(60, 30, 20, 0.22);
+  transition: scale 0.12s;
+}
+
+.cal-link .stamp {
+  --stamp: var(--ink-red);
+  rotate: -5deg;
+  transition: rotate 0.2s var(--ease-out);
+}
+
+.cal-link .stamp-face svg {
+  width: 20px;
+  height: 20px;
+}
+
+.cal-word {
+  font-size: 16px;
+  font-weight: 900;
 }
 
 .cal-link:active {
-  translate: 0 1px;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  scale: 0.93;
 }
 
 @media (hover: hover) {
-  .cal-link:hover {
-    background: color-mix(in srgb, var(--ink-red) 88%, black);
+  .cal-link:hover .stamp {
+    rotate: 0deg;
   }
 }
 
 .cal-link:focus-visible {
-  outline: 2px solid var(--ink-blue);
-  outline-offset: 2px;
+  outline: 2px solid var(--ink-red);
+  outline-offset: 4px;
 }
 
 @media (max-width: 420px) {
